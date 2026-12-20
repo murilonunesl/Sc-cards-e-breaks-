@@ -1,4 +1,4 @@
-const SUPABASE_URL = "https://euvqbyiyagiztzzvgnji.supabase.co/rest/v1/";
+const SUPABASE_URL = "https://euvqbyiyagiztzzvgnji.supabase.co";
 const SUPABASE_KEY = "sb_publishable_NjLaUtW2_tKW1ho7m-yRcg_Dn93kKVk";
 
 const lista = document.getElementById("breaks-list");
