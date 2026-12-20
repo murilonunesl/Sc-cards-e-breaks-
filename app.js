@@ -1,23 +1,44 @@
 const SUPABASE_URL = "https://euvqbyiyagiztzzvgnji.supabase.co";
-console.log("URL Supabase:", SUPABASE_URL);
-console.log("Biblioteca carregada:", !!window.supabase);
 const SUPABASE_KEY = "sb_publishable_NjLaUtW2_tKW1ho7m-yRcg_Dn93kKVk";
 
+const cliente = window.supabase.createClient(
+  SUPABASE_URL,
+  SUPABASE_KEY
+);
+
 const lista = document.getElementById("breaks-list");
+const detalhe = document.getElementById("break-detail");
+const conteudo = document.getElementById("break-detail-content");
+const voltar = document.getElementById("back-to-breaks");
+
+const poteA = [
+  "Real Madrid", "Barcelona", "PSG", "Chelsea", "Arsenal",
+  "Liverpool", "Bayern de Munique", "Manchester City",
+  "Manchester United", "Inter de Milão", "Juventus",
+  "Atlético de Madrid", "Borussia Dortmund", "AC Milan",
+  "Bayer Leverkusen"
+];
+
+const poteB = [
+  "Napoli", "AS Monaco", "Galatasaray", "Crystal Palace",
+  "SC Braga", "Shakhtar Donetsk", "VfB Stuttgart",
+  "RC Strasbourg", "FC Salzburg", "Club Brugge",
+  "Dinamo Zagreb", "FC Copenhagen", "Estrela Vermelha",
+  "Shamrock Rovers", "FC Kairat Almaty"
+];
+
+function escapar(texto) {
+  return String(texto ?? "").replace(/[&<>"']/g, caractere => ({
+    "&": "&amp;",
+    "<": "&lt;",
+    ">": "&gt;",
+    '"': "&quot;",
+    "'": "&#39;"
+  })[caractere]);
+}
 
 async function carregarBreaks() {
   try {
-    if (!window.supabase) {
-      throw new Error("Biblioteca Supabase não carregou.");
-    }
-
-    const cliente = window.supabase.createClient(
-      SUPABASE_URL,
-      SUPABASE_KEY
-    );
-
-    lista.textContent = "Conectando ao banco...";
-
     const { data, error } = await cliente
       .from("breaks")
       .select("*")
@@ -32,16 +53,118 @@ async function carregarBreaks() {
 
     lista.innerHTML = data.map(item => `
       <article class="break-card">
-        <h3>${item.title}</h3>
-        <p>${item.description || ""}</p>
+        <h3>${escapar(item.title)}</h3>
+        <p>${escapar(item.description)}</p>
         <strong>R$ ${Number(item.price).toFixed(2).replace(".", ",")}</strong>
-        <p>${item.total_spots} vagas no total</p>
+        <p>${item.total_spots} números disponíveis</p>
+        <button class="open-break" data-id="${escapar(item.id)}">
+          Ver detalhes
+        </button>
       </article>
     `).join("");
+
+    document.querySelectorAll(".open-break").forEach(botao => {
+      botao.addEventListener("click", () => {
+        abrirBreak(botao.dataset.id, data);
+      });
+    });
 
   } catch (erro) {
     lista.textContent = "Erro ao carregar: " + erro.message;
   }
 }
+
+async function abrirBreak(id, breaks) {
+  const item = breaks.find(b => b.id === id);
+  if (!item) return;
+
+  lista.hidden = true;
+  detalhe.hidden = false;
+
+  const imagem = item.image_url
+    ? `<img src="${escapar(item.image_url)}" alt="Caixa Topps Merlin" class="break-product-image">`
+    : `<div class="image-placeholder">Foto oficial da caixa Topps Merlin será adicionada aqui.</div>`;
+
+  conteudo.innerHTML = `
+    ${imagem}
+    <h2>${escapar(item.title)}</h2>
+    <p>${escapar(item.description)}</p>
+    <h3>Como funciona o break?</h3>
+    <p>São 15 números disponíveis. Cada número recebe 2 times sorteados:
+    1 time do Pote A e 1 time do Pote B.</p>
+
+    <h3>Pote A</h3>
+    <ul>${poteA.map(t => `<li>${escapar(t)}</li>`).join("")}</ul>
+
+    <h3>Pote B</h3>
+    <ul>${poteB.map(t => `<li>${escapar(t)}</li>`).join("")}</ul>
+
+    <h3>Escolha seu número</h3>
+    <div id="spots-grid">Carregando números...</div>
+
+    <h3>Produtos semelhantes</h3>
+    <div id="related-products">Carregando produtos...</div>
+
+    <p><a href="${escapar(item.checklist_url || "#")}" target="_blank" rel="noopener">
+      Ver checklist
+    </a></p>
+  `;
+
+  const { data: spots, error } = await cliente
+    .from("break_spots")
+    .select("*")
+    .eq("break_id", id)
+    .order("spot_number");
+
+  const grade = document.getElementById("spots-grid");
+
+  if (error) {
+    grade.textContent = "Não foi possível carregar os números.";
+  } else {
+    grade.innerHTML = (spots || []).map(vaga => `
+      <div class="spot-item">
+        <strong>${vaga.spot_number}</strong>
+        <span>${vaga.status === "paid" ? "Pago" :
+          vaga.status === "reserved" ? "Reservado" : "Livre"}</span>
+      </div>
+    `).join("");
+  }
+
+  carregarProdutosSemelhantes(id);
+}
+
+async function carregarProdutosSemelhantes(idAtual) {
+  const area = document.getElementById("related-products");
+
+  const { data: breaks } = await cliente
+    .from("breaks")
+    .select("id,title,price")
+    .eq("status", "open")
+    .neq("id", idAtual);
+
+  const { data: cards } = await cliente
+    .from("cards")
+    .select("title,price")
+    .eq("status", "published");
+
+  const produtos = [
+    ...(breaks || []).map(p => ({ ...p, tipo: "Break" })),
+    ...(cards || []).map(p => ({ ...p, tipo: "Card" }))
+  ];
+
+  area.innerHTML = produtos.length
+    ? produtos.map(p => `
+      <div class="related-item">
+        <strong>${escapar(p.title)}</strong>
+        <p>${p.tipo} • R$ ${Number(p.price).toFixed(2).replace(".", ",")}</p>
+      </div>
+    `).join("")
+    : "<p>Em breve teremos novos cards e breaks!</p>";
+}
+
+voltar.addEventListener("click", () => {
+  detalhe.hidden = true;
+  lista.hidden = false;
+});
 
 carregarBreaks();
