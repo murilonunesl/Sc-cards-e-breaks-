@@ -1,4 +1,6 @@
 const SUPABASE_URL = "https://euvqbyiyagiztzzvgnji.supabase.co";
+console.log("URL Supabase:", SUPABASE_URL);
+console.log("Biblioteca carregada:", !!window.supabase);
 const SUPABASE_KEY = "sb_publishable_NjLaUtW2_tKW1ho7m-yRcg_Dn93kKVk";
 
 const lista = document.getElementById("breaks-list");
