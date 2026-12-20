@@ -6,18 +6,35 @@ const supabaseClient = window.supabase.createClient(
   SUPABASE_KEY
 );
 
-console.log("SC CARDS E BREAKS conectado ao Supabase!");
-
 async function carregarBreaks() {
+  const lista = document.getElementById("breaks-list");
+
+  lista.innerHTML = "<p>Carregando breaks...</p>";
+
   const { data, error } = await supabaseClient
     .from("breaks")
     .select("*")
     .eq("status", "open");
 
   if (error) {
-    console.error("Erro ao carregar breaks:", error);
-    return [];
+    lista.innerHTML = "<p>Não foi possível carregar os breaks.</p>";
+    console.error(error);
+    return;
   }
 
-  return data;
+  if (!data.length) {
+    lista.innerHTML = "<p>Nenhum break aberto no momento.</p>";
+    return;
+  }
+
+  lista.innerHTML = data.map(breakItem => `
+    <article class="break-card">
+      <h3>${breakItem.title}</h3>
+      <p>${breakItem.description || ""}</p>
+      <strong>R$ ${Number(breakItem.price).toFixed(2).replace(".", ",")}</strong>
+      <p>${breakItem.total_spots} vagas disponíveis no total</p>
+    </article>
+  `).join("");
 }
+
+carregarBreaks();
