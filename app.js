@@ -180,4 +180,72 @@ voltar.addEventListener("click", () => {
 });
 
 carregarBreaks();
+const authPanel = document.getElementById("auth-panel");
+const adminPanel = document.getElementById("admin-panel");
+const loginButton = document.getElementById("loginButton");
+const authMessage = document.getElementById("auth-message");
+
+loginButton.addEventListener("click", () => {
+  authPanel.hidden = !authPanel.hidden;
+});
+
+document.getElementById("auth-close").addEventListener("click", () => {
+  authPanel.hidden = true;
+});
+
+async function entrarNaConta() {
+  const email = document.getElementById("auth-email").value.trim();
+  const password = document.getElementById("auth-password").value;
+
+  authMessage.textContent = "Verificando acesso...";
+
+  const { data, error } = await cliente.auth.signInWithPassword({
+    email,
+    password
+  });
+
+  if (error) {
+    authMessage.textContent = "Erro: " + error.message;
+    return;
+  }
+
+  const { data: admin, error: adminError } =
+    await cliente.rpc("is_admin");
+
+  if (adminError) {
+    authMessage.textContent = "Erro ao verificar administrador.";
+    return;
+  }
+
+  authPanel.hidden = true;
+
+  if (admin === true) {
+    adminPanel.hidden = false;
+    authMessage.textContent = "Acesso administrativo autorizado!";
+  } else {
+    authMessage.textContent = "Login realizado! Área de cliente em construção.";
+  }
+}
+
+document.getElementById("login-submit").addEventListener(
+  "click", entrarNaConta
+);
+
+document.getElementById("register-submit").addEventListener(
+  "click", async () => {
+    const email = document.getElementById("auth-email").value.trim();
+    const password = document.getElementById("auth-password").value;
+
+    authMessage.textContent = "Criando conta...";
+
+    const { error } = await cliente.auth.signUp({
+      email,
+      password
+    });
+
+    authMessage.textContent = error
+      ? "Erro: " + error.message
+      : "Cadastro enviado! Confira seu e-mail para confirmar a conta.";
+  }
+);
 
