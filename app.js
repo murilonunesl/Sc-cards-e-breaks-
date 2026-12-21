@@ -2,15 +2,20 @@
 const SUPABASE_URL = "https://euvqbyiyagiztzzvgnji.supabase.co";
 const SUPABASE_KEY = "sb_publishable_NjLaUtW2_tKW1ho7m-yRcg_Dn93kKVk";
 
-const cliente = window.supabase.createClient(
-  SUPABASE_URL,
-  SUPABASE_KEY
-);
-
 const lista = document.getElementById("breaks-list");
 const detalhe = document.getElementById("break-detail");
 const conteudo = document.getElementById("break-detail-content");
 const voltar = document.getElementById("back-to-breaks");
+
+if (!window.supabase) {
+  lista.textContent = "Erro: biblioteca do Supabase não carregou.";
+  throw new Error("Supabase não encontrado.");
+}
+
+const cliente = window.supabase.createClient(
+  SUPABASE_URL,
+  SUPABASE_KEY
+);
 
 const poteA = [
   "Real Madrid", "Barcelona", "PSG", "Chelsea", "Arsenal",
