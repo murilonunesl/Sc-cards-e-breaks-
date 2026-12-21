@@ -43,19 +43,125 @@ function escapar(texto) {
   })[caractere]);
 }
 
-async function carregarBreaks() {
-  try {
-    const { data, error } = await cliente
-      .from("breaks")
-      .select("*")
-      .eq("status", "open");
+async function abrirBreak(id, breaks) {
+  const item = breaks.find(b => String(b.id) === String(id));
+  if (!item) return;
 
-    if (error) throw error;
+  lista.hidden = true;
+  detalhe.hidden = false;
 
-    if (!data || data.length === 0) {
-      lista.textContent = "Nenhum break aberto.";
-      return;
-    }
+  const imagem = item.image_url
+    ? `<img src="${escapar(item.image_url)}" alt="Caixas do break" class="break-product-image">`
+    : `<div class="image-placeholder">Imagem das caixas em breve</div>`;
+
+  conteudo.innerHTML = `
+    <div class="break-top">
+      <button id="back-to-breaks" type="button">
+        ← VOLTAR AOS BREAKS
+      </button>
+    </div>
+
+    <div class="break-product-section">
+      ${imagem}
+      <div class="break-info">
+        <span class="eyebrow">SC CARDS & BREAKS</span>
+        <h2>${escapar(item.title)}</h2>
+        <p>${escapar(item.description)}</p>
+        <div class="break-price">
+          R$ ${Number(item.price).toFixed(2).replace(".", ",")}
+        </div>
+        <p>${item.total_spots} números disponíveis</p>
+        <a class="outline-button"
+           href="${escapar(item.checklist_url || "#")}"
+           target="_blank" rel="noopener">
+          VER CHECKLIST
+        </a>
+      </div>
+    </div>
+
+    <section class="break-how">
+      <span class="eyebrow">ENTENDA O PROCESSO</span>
+      <h3>Como funciona o break?</h3>
+      <p>
+        Cada número recebe dois times sorteados:
+        um do Pote A e outro do Pote B.
+        Assim, você participa com duas equipes!
+      </p>
+    </section>
+
+    <div class="pots-container">
+      <section class="pot-card">
+        <span class="eyebrow">PRIMEIRO SORTEIO</span>
+        <h3>POTE A</h3>
+        <ul>${poteA.map(t => `<li>${escapar(t)}</li>`).join("")}</ul>
+      </section>
+
+      <section class="pot-card">
+        <span class="eyebrow">SEGUNDO SORTEIO</span>
+        <h3>POTE B</h3>
+        <ul>${poteB.map(t => `<li>${escapar(t)}</li>`).join("")}</ul>
+      </section>
+    </div>
+
+    <section class="spots-section">
+      <span class="eyebrow">GARANTA SUA PARTICIPAÇÃO</span>
+      <h3>Escolha seu número</h3>
+      <div class="spots-legend">
+        <span>🟢 Livre</span>
+        <span>🟡 Reservado</span>
+        <span>⚫ Pago</span>
+      </div>
+      <div id="spots-grid">Carregando números...</div>
+    </section>
+
+    <section class="related-section">
+      <span class="eyebrow">CONTINUE EXPLORANDO</span>
+      <h3>Você também pode gostar</h3>
+      <div id="related-products">Carregando produtos...</div>
+    </section>
+  `;
+
+  document.getElementById("back-to-breaks").addEventListener("click", () => {
+    detalhe.hidden = true;
+    lista.hidden = false;
+  });
+
+  const { data: spots, error } = await cliente
+    .from("break_spots")
+    .select("*")
+    .eq("break_id", id)
+    .order("spot_number");
+
+  const grade = document.getElementById("spots-grid");
+
+  if (error) {
+    grade.textContent = "Não foi possível carregar os números.";
+  } else {
+    grade.innerHTML = (spots || []).map(vaga => {
+      const status = vaga.status === "paid"
+        ? "Pago"
+        : vaga.status === "reserved"
+          ? "Reservado"
+          : "Livre";
+
+      const classe = vaga.status === "paid"
+        ? "paid"
+        : vaga.status === "reserved"
+          ? "reserved"
+          : "free";
+
+      return `
+        <div class="spot-item ${classe}">
+          <strong>${vaga.spot_number}</strong>
+          <span>${status}</span>
+        </div>
+      `;
+    }).join("");
+  }
+
+  carregarProdutosSemelhantes(id);
+}
+
 
     lista.innerHTML = data.map(item => `
       <article class="break-card">
