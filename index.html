@@ -13,20 +13,46 @@
     <nav><a href="#cards">Cards à venda</a><a href="#breaks">Breaks</a></nav>
   <a class="login" id="loginButton" href="login.html">Entrar</a>
   </header>
-  <section id="auth-panel" hidden>
-  <h2>Entrar na SC CARDS E BREAKS</h2>
+  <section id="auth-panel" class="auth-screen" hidden>
+  <div class="auth-card">
 
-  <input id="auth-email" type="email"
-    placeholder="Seu e-mail">
+    <button id="auth-close" class="auth-back" type="button">
+      ← VOLTAR AO SITE
+    </button>
 
-  <input id="auth-password" type="password"
-    placeholder="Sua senha">
+    <div class="auth-logo">SC</div>
 
-  <button id="login-submit">Entrar</button>
-  <button id="register-submit">Criar conta</button>
-  <button id="auth-close">Fechar</button>
+    <p class="eyebrow">SC CARDS & BREAKS</p>
 
-  <p id="auth-message"></p>
+    <h2 id="auth-title">BEM-VINDO DE VOLTA</h2>
+
+    <p class="auth-subtitle">
+      Entre na sua conta e continue no universo dos colecionáveis.
+    </p>
+
+    <label for="auth-email">E-MAIL</label>
+    <input id="auth-email" type="email"
+      placeholder="Digite seu e-mail">
+
+    <label for="auth-password">SENHA</label>
+    <input id="auth-password" type="password"
+      placeholder="Digite sua senha">
+
+    <button id="login-submit" class="auth-primary" type="button">
+      ENTRAR NA CONTA
+    </button>
+
+    <button id="register-submit" class="auth-secondary" type="button">
+      CRIAR MINHA CONTA
+    </button>
+
+    <p id="auth-message"></p>
+
+    <div class="auth-footer">
+      SC CARDS & BREAKS • COLECIONE COM PAIXÃO
+    </div>
+
+  </div>
 </section>
   
 <section id="admin-panel" hidden>
