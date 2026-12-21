@@ -42,6 +42,23 @@ function escapar(texto) {
   })[caractere]);
 }
 
+function formatarPreco(valor) {
+  return Number(valor || 0).toFixed(2).replace(".", ",");
+}
+
+// FECHAR A TELA DO BREAK
+function fecharBreak(destino = "breaks") {
+  detalhe.hidden = true;
+  lista.hidden = false;
+  document.body.classList.remove("break-open");
+
+  if (destino === "inicio") {
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  } else {
+    lista.scrollIntoView({ behavior: "smooth", block: "start" });
+  }
+}
+
 // CARREGAR BREAKS
 async function carregarBreaks() {
   lista.textContent = "Carregando breaks...";
@@ -55,7 +72,7 @@ async function carregarBreaks() {
     if (error) throw error;
 
     if (!data || data.length === 0) {
-      lista.textContent = "Nenhum break aberto.";
+      lista.textContent = "Nenhum break aberto no momento.";
       return;
     }
 
@@ -66,16 +83,20 @@ async function carregarBreaks() {
               class="break-cover" alt="Caixas do break">`
           : `<div class="image-placeholder">Imagem em breve</div>`
         }
+
         <h3>${escapar(item.title)}</h3>
-        <strong>R$ ${Number(item.price).toFixed(2).replace(".", ",")}</strong>
+
+        <strong>R$ ${formatarPreco(item.price)}</strong>
+
         <p>${item.total_spots} números disponíveis</p>
+
         <button class="open-break" data-id="${escapar(item.id)}">
           VER BREAK
         </button>
       </article>
     `).join("");
 
-    document.querySelectorAll(".open-break").forEach(botao => {
+    lista.querySelectorAll(".open-break").forEach(botao => {
       botao.addEventListener("click", () => {
         abrirBreak(botao.dataset.id, data);
       });
@@ -94,6 +115,10 @@ async function abrirBreak(id, breaks) {
 
   lista.hidden = true;
   detalhe.hidden = false;
+  document.body.classList.add("break-open");
+
+  // Começa sempre no topo da tela do break
+  detalhe.scrollTop = 0;
 
   const imagem = item.image_url
     ? `<img src="${escapar(item.image_url)}"
@@ -102,9 +127,10 @@ async function abrirBreak(id, breaks) {
 
   conteudo.innerHTML = `
     <div class="break-top">
-      <button id="back-to-breaks" type="button">
-        ← VOLTAR AOS BREAKS
-      </button>
+      <div class="break-navigation">
+        <button id="go-home" type="button">← INÍCIO</button>
+        <button id="back-to-breaks" type="button">← VOLTAR AOS BREAKS</button>
+      </div>
     </div>
 
     <div class="break-product-section">
@@ -116,7 +142,7 @@ async function abrirBreak(id, breaks) {
         <p>${escapar(item.description)}</p>
 
         <div class="break-price">
-          R$ ${Number(item.price).toFixed(2).replace(".", ",")}
+          R$ ${formatarPreco(item.price)}
         </div>
 
         <p>${item.total_spots} números disponíveis</p>
@@ -175,14 +201,23 @@ async function abrirBreak(id, breaks) {
       <h3>Você também pode gostar</h3>
       <div id="related-products">Carregando produtos...</div>
     </section>
+
+    <div class="break-bottom-navigation">
+      <button id="back-to-breaks-bottom" type="button">
+        ← VOLTAR AOS BREAKS
+      </button>
+    </div>
   `;
 
-  // BOTÃO VOLTAR
+  // BOTÕES DE NAVEGAÇÃO
+  document.getElementById("go-home")
+    .addEventListener("click", () => fecharBreak("inicio"));
+
   document.getElementById("back-to-breaks")
-    .addEventListener("click", () => {
-      detalhe.hidden = true;
-      lista.hidden = false;
-    });
+    .addEventListener("click", () => fecharBreak("breaks"));
+
+  document.getElementById("back-to-breaks-bottom")
+    .addEventListener("click", () => fecharBreak("breaks"));
 
   // CARREGAR NÚMEROS
   const { data: spots, error } = await cliente
@@ -250,7 +285,7 @@ async function carregarProdutosSemelhantes(idAtual) {
       ? produtos.map(p => `
           <div class="related-item">
             <strong>${escapar(p.title)}</strong>
-            <p>${p.tipo} • R$ ${Number(p.price).toFixed(2).replace(".", ",")}</p>
+            <p>${p.tipo} • R$ ${formatarPreco(p.price)}</p>
           </div>
         `).join("")
       : "<p>Em breve teremos novos cards e breaks!</p>";
