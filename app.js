@@ -74,13 +74,7 @@ async function carregarBreaks() {
     });
 
   } catch (erro) {
-    lista.textContent = "Erro ao carregar: " + erro.message;
-  }
-}
-
-  
-      .select("*")
-      .eq("status", "open");
+    lista.textContent = "Erro ao carregar: " + 
 
     if (error) throw error;
 
