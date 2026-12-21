@@ -1,4 +1,3 @@
-
 const SUPABASE_URL = "https://euvqbyiyagiztzzvgnji.supabase.co";
 const SUPABASE_KEY = "sb_publishable_NjLaUtW2_tKW1ho7m-yRcg_Dn93kKVk";
 
@@ -90,7 +89,7 @@ async function carregarBreaks() {
 
         <p>${item.total_spots} números disponíveis</p>
 
-        <button class="open-break" data-id="${escapar(item.id)}">
+        <button class="open-break" data-id="${escapar(item.id)}" type="button">
           VER BREAK
         </button>
       </article>
@@ -117,7 +116,6 @@ async function abrirBreak(id, breaks) {
   detalhe.hidden = false;
   document.body.classList.add("break-open");
 
-  // Começa sempre no topo da tela do break
   detalhe.scrollTop = 0;
 
   const imagem = item.image_url
@@ -201,25 +199,14 @@ async function abrirBreak(id, breaks) {
       <h3>Você também pode gostar</h3>
       <div id="related-products">Carregando produtos...</div>
     </section>
-
-    <div class="break-bottom-navigation">
-      <button id="back-to-breaks-bottom" type="button">
-        ← VOLTAR AOS BREAKS
-      </button>
-    </div>
   `;
 
-  // BOTÕES DE NAVEGAÇÃO
   document.getElementById("go-home")
     .addEventListener("click", () => fecharBreak("inicio"));
 
   document.getElementById("back-to-breaks")
     .addEventListener("click", () => fecharBreak("breaks"));
 
-  document.getElementById("back-to-breaks-bottom")
-    .addEventListener("click", () => fecharBreak("breaks"));
-
-  // CARREGAR NÚMEROS
   const { data: spots, error } = await cliente
     .from("break_spots")
     .select("*")
