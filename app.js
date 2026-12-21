@@ -1,3 +1,4 @@
+
 const SUPABASE_URL = "https://euvqbyiyagiztzzvgnji.supabase.co";
 const SUPABASE_KEY = "sb_publishable_NjLaUtW2_tKW1ho7m-yRcg_Dn93kKVk";
 
@@ -37,7 +38,6 @@ function escapar(texto) {
   })[caractere]);
 }
 
-
 async function carregarBreaks() {
   try {
     const { data, error } = await cliente
@@ -74,40 +74,12 @@ async function carregarBreaks() {
     });
 
   } catch (erro) {
-    lista.textContent = "Erro ao carregar: " + 
-
-    if (error) throw error;
-
-    if (!data || data.length === 0) {
-      lista.textContent = "Nenhum break aberto.";
-lista.innerHTML = data.map(item => `
-  <article class="break-card">
-    ${item.image_url
-      ? `<img src="${escapar(item.image_url)}" class="break-cover" alt="Caixas Topps Merlin">`
-      : `<div class="image-placeholder">Imagem em breve</div>`
-    }
-    <h3>${escapar(item.title)}</h3>
-    <strong>R$ ${Number(item.price).toFixed(2).replace(".", ",")}</strong>
-    <p>${item.total_spots} números disponíveis</p>
-    <button class="open-break" data-id="${escapar(item.id)}">
-      VER BREAK
-    </button>
-  </article>
-`).join("");
-
-    document.querySelectorAll(".open-break").forEach(botao => {
-      botao.addEventListener("click", () => {
-        abrirBreak(botao.dataset.id, data);
-      });
-    });
-
-  } catch (erro) {
     lista.textContent = "Erro ao carregar: " + erro.message;
   }
 }
 
 async function abrirBreak(id, breaks) {
-  const item = breaks.find(b => b.id === id);
+  const item = breaks.find(b => String(b.id) === String(id));
   if (!item) return;
 
   lista.hidden = true;
@@ -115,12 +87,13 @@ async function abrirBreak(id, breaks) {
 
   const imagem = item.image_url
     ? `<img src="${escapar(item.image_url)}" alt="Caixa Topps Merlin" class="break-product-image">`
-    : `<div class="image-placeholder">Foto oficial da caixa Topps Merlin será adicionada aqui.</div>`;
+    : `<div class="image-placeholder">Foto da caixa Topps Merlin será adicionada aqui.</div>`;
 
   conteudo.innerHTML = `
     ${imagem}
     <h2>${escapar(item.title)}</h2>
     <p>${escapar(item.description)}</p>
+
     <h3>Como funciona o break?</h3>
     <p>São 15 números disponíveis. Cada número recebe 2 times sorteados:
     1 time do Pote A e 1 time do Pote B.</p>
@@ -137,9 +110,11 @@ async function abrirBreak(id, breaks) {
     <h3>Produtos semelhantes</h3>
     <div id="related-products">Carregando produtos...</div>
 
-    <p><a href="${escapar(item.checklist_url || "#")}" target="_blank" rel="noopener">
-      Ver checklist
-    </a></p>
+    <p>
+      <a href="${escapar(item.checklist_url || "#")}" target="_blank" rel="noopener">
+        Ver checklist
+      </a>
+    </p>
   `;
 
   const { data: spots, error } = await cliente
@@ -200,3 +175,4 @@ voltar.addEventListener("click", () => {
 });
 
 carregarBreaks();
+
