@@ -37,7 +37,47 @@ function escapar(texto) {
   })[caractere]);
 }
 
+
 async function carregarBreaks() {
+  try {
+    const { data, error } = await cliente
+      .from("breaks")
+      .select("*")
+      .eq("status", "open");
+
+    if (error) throw error;
+
+    if (!data || data.length === 0) {
+      lista.textContent = "Nenhum break aberto.";
+      return;
+    }
+
+    lista.innerHTML = data.map(item => `
+      <article class="break-card">
+        ${item.image_url
+          ? `<img src="${escapar(item.image_url)}" class="break-cover" alt="Caixas Topps Merlin">`
+          : `<div class="image-placeholder">Imagem em breve</div>`
+        }
+        <h3>${escapar(item.title)}</h3>
+        <strong>R$ ${Number(item.price).toFixed(2).replace(".", ",")}</strong>
+        <p>${item.total_spots} números disponíveis</p>
+        <button class="open-break" data-id="${escapar(item.id)}">
+          VER BREAK
+        </button>
+      </article>
+    `).join("");
+
+    document.querySelectorAll(".open-break").forEach(botao => {
+      botao.addEventListener("click", () => {
+        abrirBreak(botao.dataset.id, data);
+      });
+    });
+
+  } catch (erro) {
+    lista.textContent = "Erro ao carregar: " + erro.message;
+  }
+}
+
   try {
     const { data, error } = await cliente
       .from("breaks")
