@@ -48,20 +48,20 @@ async function carregarBreaks() {
 
     if (!data || data.length === 0) {
       lista.textContent = "Nenhum break aberto.";
-      return;
+lista.innerHTML = data.map(item => `
+  <article class="break-card">
+    ${item.image_url
+      ? `<img src="${escapar(item.image_url)}" class="break-cover" alt="Caixas Topps Merlin">`
+      : `<div class="image-placeholder">Imagem em breve</div>`
     }
-
-    lista.innerHTML = data.map(item => `
-      <article class="break-card">
-        <h3>${escapar(item.title)}</h3>
-        <p>${escapar(item.description)}</p>
-        <strong>R$ ${Number(item.price).toFixed(2).replace(".", ",")}</strong>
-        <p>${item.total_spots} números disponíveis</p>
-        <button class="open-break" data-id="${escapar(item.id)}">
-          Ver detalhes
-        </button>
-      </article>
-    `).join("");
+    <h3>${escapar(item.title)}</h3>
+    <strong>R$ ${Number(item.price).toFixed(2).replace(".", ",")}</strong>
+    <p>${item.total_spots} números disponíveis</p>
+    <button class="open-break" data-id="${escapar(item.id)}">
+      VER BREAK
+    </button>
+  </article>
+`).join("");
 
     document.querySelectorAll(".open-break").forEach(botao => {
       botao.addEventListener("click", () => {
