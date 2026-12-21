@@ -54,11 +54,78 @@
 
   </div>
 </section>
-  
-<section id="admin-panel" hidden>
-  <h2>Painel administrativo</h2>
-  <p>Área exclusiva do administrador.</p>
+
+ 
+<section id="admin-panel" class="admin-panel" hidden>
+
+  <div class="admin-heading">
+    <div>
+      <span class="eyebrow">SC CARDS & BREAKS</span>
+      <h2>Painel administrativo</h2>
+      <p>Gerencie sua loja e seus breaks.</p>
+    </div>
+    <button id="admin-logout" type="button">SAIR</button>
+  </div>
+
+  <div class="admin-menu">
+    <button class="admin-tab active" data-view="breaks" type="button">
+      BREAKS
+    </button>
+    <button class="admin-tab" data-view="reservations" type="button">
+      RESERVAS
+    </button>
+    <button class="admin-tab" data-view="cards" type="button">
+      CARDS
+    </button>
+  </div>
+
+  <div id="admin-breaks-view" class="admin-view">
+    <h3>Gerenciar breaks</h3>
+    <p>Área de cadastro e edição dos seus breaks.</p>
+    <div id="admin-breaks-list"></div>
+  </div>
+
+  <div id="admin-reservations-view" class="admin-view" hidden>
+    <h3>Gerenciar números</h3>
+    <p>Escolha um break para administrar suas reservas.</p>
+
+    <select id="admin-break-select">
+      <option value="">Selecione um break</option>
+    </select>
+
+    <div id="admin-spots-grid">
+      Selecione um break para visualizar os números.
+    </div>
+
+    <div id="admin-reservation-editor" hidden>
+      <h4 id="admin-selected-spot">Número selecionado</h4>
+
+      <label for="admin-reserved-name">Nome da pessoa</label>
+      <input id="admin-reserved-name"
+        type="text"
+        placeholder="Digite o nome">
+
+      <button id="admin-reserve-button" type="button">
+        RESERVAR NÚMERO
+      </button>
+
+      <button id="admin-paid-button" type="button">
+        MARCAR COMO PAGO
+      </button>
+
+      <button id="admin-release-button" type="button">
+        LIBERAR NÚMERO
+      </button>
+    </div>
+  </div>
+
+  <div id="admin-cards-view" class="admin-view" hidden>
+    <h3>Gerenciar cards</h3>
+    <p>Área de cadastro e edição dos cards à venda.</p>
+  </div>
+
 </section>
+
   <main>
     <section class="hero">
       <p class="eyebrow">COLECIONE • PARTICIPE • ENCONTRE</p>
