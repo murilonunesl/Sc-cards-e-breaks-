@@ -5,7 +5,6 @@ const SUPABASE_KEY = "sb_publishable_NjLaUtW2_tKW1ho7m-yRcg_Dn93kKVk";
 const lista = document.getElementById("breaks-list");
 const detalhe = document.getElementById("break-detail");
 const conteudo = document.getElementById("break-detail-content");
-const voltar = document.getElementById("back-to-breaks");
 
 if (!window.supabase) {
   lista.textContent = "Erro: biblioteca do Supabase não carregou.";
@@ -43,6 +42,52 @@ function escapar(texto) {
   })[caractere]);
 }
 
+// CARREGAR BREAKS
+async function carregarBreaks() {
+  lista.textContent = "Carregando breaks...";
+
+  try {
+    const { data, error } = await cliente
+      .from("breaks")
+      .select("*")
+      .eq("status", "open");
+
+    if (error) throw error;
+
+    if (!data || data.length === 0) {
+      lista.textContent = "Nenhum break aberto.";
+      return;
+    }
+
+    lista.innerHTML = data.map(item => `
+      <article class="break-card">
+        ${item.image_url
+          ? `<img src="${escapar(item.image_url)}"
+              class="break-cover" alt="Caixas do break">`
+          : `<div class="image-placeholder">Imagem em breve</div>`
+        }
+        <h3>${escapar(item.title)}</h3>
+        <strong>R$ ${Number(item.price).toFixed(2).replace(".", ",")}</strong>
+        <p>${item.total_spots} números disponíveis</p>
+        <button class="open-break" data-id="${escapar(item.id)}">
+          VER BREAK
+        </button>
+      </article>
+    `).join("");
+
+    document.querySelectorAll(".open-break").forEach(botao => {
+      botao.addEventListener("click", () => {
+        abrirBreak(botao.dataset.id, data);
+      });
+    });
+
+  } catch (erro) {
+    lista.textContent = "Erro ao carregar: " + erro.message;
+    console.error("Erro nos breaks:", erro);
+  }
+}
+
+// ABRIR DETALHES DO BREAK
 async function abrirBreak(id, breaks) {
   const item = breaks.find(b => String(b.id) === String(id));
   if (!item) return;
@@ -51,7 +96,8 @@ async function abrirBreak(id, breaks) {
   detalhe.hidden = false;
 
   const imagem = item.image_url
-    ? `<img src="${escapar(item.image_url)}" alt="Caixas do break" class="break-product-image">`
+    ? `<img src="${escapar(item.image_url)}"
+        alt="Caixas do break" class="break-product-image">`
     : `<div class="image-placeholder">Imagem das caixas em breve</div>`;
 
   conteudo.innerHTML = `
@@ -63,14 +109,18 @@ async function abrirBreak(id, breaks) {
 
     <div class="break-product-section">
       ${imagem}
+
       <div class="break-info">
         <span class="eyebrow">SC CARDS & BREAKS</span>
         <h2>${escapar(item.title)}</h2>
         <p>${escapar(item.description)}</p>
+
         <div class="break-price">
           R$ ${Number(item.price).toFixed(2).replace(".", ",")}
         </div>
+
         <p>${item.total_spots} números disponíveis</p>
+
         <a class="outline-button"
            href="${escapar(item.checklist_url || "#")}"
            target="_blank" rel="noopener">
@@ -93,24 +143,30 @@ async function abrirBreak(id, breaks) {
       <section class="pot-card">
         <span class="eyebrow">PRIMEIRO SORTEIO</span>
         <h3>POTE A</h3>
-        <ul>${poteA.map(t => `<li>${escapar(t)}</li>`).join("")}</ul>
+        <ul>
+          ${poteA.map(t => `<li>${escapar(t)}</li>`).join("")}
+        </ul>
       </section>
 
       <section class="pot-card">
         <span class="eyebrow">SEGUNDO SORTEIO</span>
         <h3>POTE B</h3>
-        <ul>${poteB.map(t => `<li>${escapar(t)}</li>`).join("")}</ul>
+        <ul>
+          ${poteB.map(t => `<li>${escapar(t)}</li>`).join("")}
+        </ul>
       </section>
     </div>
 
     <section class="spots-section">
       <span class="eyebrow">GARANTA SUA PARTICIPAÇÃO</span>
       <h3>Escolha seu número</h3>
+
       <div class="spots-legend">
         <span>🟢 Livre</span>
         <span>🟡 Reservado</span>
         <span>⚫ Pago</span>
       </div>
+
       <div id="spots-grid">Carregando números...</div>
     </section>
 
@@ -121,11 +177,14 @@ async function abrirBreak(id, breaks) {
     </section>
   `;
 
-  document.getElementById("back-to-breaks").addEventListener("click", () => {
-    detalhe.hidden = true;
-    lista.hidden = false;
-  });
+  // BOTÃO VOLTAR
+  document.getElementById("back-to-breaks")
+    .addEventListener("click", () => {
+      detalhe.hidden = true;
+      lista.hidden = false;
+    });
 
+  // CARREGAR NÚMEROS
   const { data: spots, error } = await cliente
     .from("break_spots")
     .select("*")
@@ -152,7 +211,7 @@ async function abrirBreak(id, breaks) {
 
       return `
         <div class="spot-item ${classe}">
-          <strong>${vaga.spot_number}</strong>
+          <strong>${escapar(vaga.spot_number)}</strong>
           <span>${status}</span>
         </div>
       `;
@@ -162,130 +221,47 @@ async function abrirBreak(id, breaks) {
   carregarProdutosSemelhantes(id);
 }
 
-
-    lista.innerHTML = data.map(item => `
-      <article class="break-card">
-        ${item.image_url
-          ? `<img src="${escapar(item.image_url)}" class="break-cover" alt="Caixas Topps Merlin">`
-          : `<div class="image-placeholder">Imagem em breve</div>`
-        }
-        <h3>${escapar(item.title)}</h3>
-        <strong>R$ ${Number(item.price).toFixed(2).replace(".", ",")}</strong>
-        <p>${item.total_spots} números disponíveis</p>
-        <button class="open-break" data-id="${escapar(item.id)}">
-          VER BREAK
-        </button>
-      </article>
-    `).join("");
-
-    document.querySelectorAll(".open-break").forEach(botao => {
-      botao.addEventListener("click", () => {
-        abrirBreak(botao.dataset.id, data);
-      });
-    });
-
-  } catch (erro) {
-    lista.textContent = "Erro ao carregar: " + erro.message;
-  }
-}
-
-async function abrirBreak(id, breaks) {
-  const item = breaks.find(b => String(b.id) === String(id));
-  if (!item) return;
-
-  lista.hidden = true;
-  detalhe.hidden = false;
-
-  const imagem = item.image_url
-    ? `<img src="${escapar(item.image_url)}" alt="Caixa Topps Merlin" class="break-product-image">`
-    : `<div class="image-placeholder">Foto da caixa Topps Merlin será adicionada aqui.</div>`;
-
-  conteudo.innerHTML = `
-    ${imagem}
-    <h2>${escapar(item.title)}</h2>
-    <p>${escapar(item.description)}</p>
-
-    <h3>Como funciona o break?</h3>
-    <p>São 15 números disponíveis. Cada número recebe 2 times sorteados:
-    1 time do Pote A e 1 time do Pote B.</p>
-
-    <h3>Pote A</h3>
-    <ul>${poteA.map(t => `<li>${escapar(t)}</li>`).join("")}</ul>
-
-    <h3>Pote B</h3>
-    <ul>${poteB.map(t => `<li>${escapar(t)}</li>`).join("")}</ul>
-
-    <h3>Escolha seu número</h3>
-    <div id="spots-grid">Carregando números...</div>
-
-    <h3>Produtos semelhantes</h3>
-    <div id="related-products">Carregando produtos...</div>
-
-    <p>
-      <a href="${escapar(item.checklist_url || "#")}" target="_blank" rel="noopener">
-        Ver checklist
-      </a>
-    </p>
-  `;
-
-  const { data: spots, error } = await cliente
-    .from("break_spots")
-    .select("*")
-    .eq("break_id", id)
-    .order("spot_number");
-
-  const grade = document.getElementById("spots-grid");
-
-  if (error) {
-    grade.textContent = "Não foi possível carregar os números.";
-  } else {
-    grade.innerHTML = (spots || []).map(vaga => `
-      <div class="spot-item">
-        <strong>${vaga.spot_number}</strong>
-        <span>${vaga.status === "paid" ? "Pago" :
-          vaga.status === "reserved" ? "Reservado" : "Livre"}</span>
-      </div>
-    `).join("");
-  }
-
-  carregarProdutosSemelhantes(id);
-}
-
+// PRODUTOS SEMELHANTES
 async function carregarProdutosSemelhantes(idAtual) {
   const area = document.getElementById("related-products");
 
-  const { data: breaks } = await cliente
-    .from("breaks")
-    .select("id,title,price")
-    .eq("status", "open")
-    .neq("id", idAtual);
+  try {
+    const { data: breaks, error: erroBreaks } = await cliente
+      .from("breaks")
+      .select("id,title,price")
+      .eq("status", "open")
+      .neq("id", idAtual);
 
-  const { data: cards } = await cliente
-    .from("cards")
-    .select("title,price")
-    .eq("status", "published");
+    if (erroBreaks) throw erroBreaks;
 
-  const produtos = [
-    ...(breaks || []).map(p => ({ ...p, tipo: "Break" })),
-    ...(cards || []).map(p => ({ ...p, tipo: "Card" }))
-  ];
+    const { data: cards, error: erroCards } = await cliente
+      .from("cards")
+      .select("title,price")
+      .eq("status", "published");
 
-  area.innerHTML = produtos.length
-    ? produtos.map(p => `
-      <div class="related-item">
-        <strong>${escapar(p.title)}</strong>
-        <p>${p.tipo} • R$ ${Number(p.price).toFixed(2).replace(".", ",")}</p>
-      </div>
-    `).join("")
-    : "<p>Em breve teremos novos cards e breaks!</p>";
+    if (erroCards) throw erroCards;
+
+    const produtos = [
+      ...(breaks || []).map(p => ({ ...p, tipo: "Break" })),
+      ...(cards || []).map(p => ({ ...p, tipo: "Card" }))
+    ];
+
+    area.innerHTML = produtos.length
+      ? produtos.map(p => `
+          <div class="related-item">
+            <strong>${escapar(p.title)}</strong>
+            <p>${p.tipo} • R$ ${Number(p.price).toFixed(2).replace(".", ",")}</p>
+          </div>
+        `).join("")
+      : "<p>Em breve teremos novos cards e breaks!</p>";
+
+  } catch (erro) {
+    area.textContent = "Não foi possível carregar os produtos.";
+    console.error("Erro nos produtos:", erro);
+  }
 }
 
-voltar.addEventListener("click", () => {
-  detalhe.hidden = true;
-  lista.hidden = false;
-});
-
-carregarBreaks();
+// LOGIN E ADMINISTRAÇÃO
 const authPanel = document.getElementById("auth-panel");
 const adminPanel = document.getElementById("admin-panel");
 const loginButton = document.getElementById("loginButton");
@@ -329,16 +305,16 @@ async function entrarNaConta() {
     adminPanel.hidden = false;
     authMessage.textContent = "Acesso administrativo autorizado!";
   } else {
-    authMessage.textContent = "Login realizado! Área de cliente em construção.";
+    authMessage.textContent =
+      "Login realizado! Área de cliente em construção.";
   }
 }
 
-document.getElementById("login-submit").addEventListener(
-  "click", entrarNaConta
-);
+document.getElementById("login-submit")
+  .addEventListener("click", entrarNaConta);
 
-document.getElementById("register-submit").addEventListener(
-  "click", async () => {
+document.getElementById("register-submit")
+  .addEventListener("click", async () => {
     const email = document.getElementById("auth-email").value.trim();
     const password = document.getElementById("auth-password").value;
 
@@ -352,6 +328,7 @@ document.getElementById("register-submit").addEventListener(
     authMessage.textContent = error
       ? "Erro: " + error.message
       : "Cadastro enviado! Confira seu e-mail para confirmar a conta.";
-  }
-);
+  });
 
+// INICIAR SITE
+carregarBreaks();
