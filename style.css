@@ -767,3 +767,182 @@ footer small {
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 }
+/* =====================================
+   SC CARDS - TELA PREMIUM DE LOGIN
+===================================== */
+
+#auth-panel.auth-screen {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  width: 100%;
+  max-width: none;
+  min-height: 100vh;
+  margin: 0;
+  padding: 25px;
+  display: grid;
+  place-items: center;
+  overflow-y: auto;
+  background:
+    radial-gradient(ellipse at 50% 20%, #49371955, transparent 55%),
+    #080808;
+  border: none;
+  border-radius: 0;
+  box-shadow: none;
+}
+
+#auth-panel.auth-screen[hidden] {
+  display: none;
+}
+
+.auth-card {
+  width: 100%;
+  max-width: 440px;
+  padding: 42px 35px;
+  text-align: center;
+  background: linear-gradient(145deg, #191919, #0c0c0c);
+  border: 1px solid #806638;
+  border-radius: 16px;
+  box-shadow: 0 25px 80px #000b;
+  animation: authEntrance .4s ease;
+}
+
+@keyframes authEntrance {
+  from {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.auth-back {
+  display: block;
+  margin: 0 0 30px;
+  padding: 9px 0;
+  background: transparent;
+  border: none;
+  color: #aaa49a;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 1px;
+  cursor: pointer;
+}
+
+.auth-back:hover {
+  color: var(--gold);
+}
+
+.auth-logo {
+  width: 68px;
+  height: 68px;
+  display: grid;
+  place-items: center;
+  margin: 0 auto 22px;
+  border: 1px solid var(--gold);
+  color: var(--gold);
+  font: 700 32px Oswald, sans-serif;
+}
+
+.auth-card .eyebrow {
+  margin-bottom: 10px;
+}
+
+.auth-card h2 {
+  color: #f5f1e9;
+  font: 700 32px Oswald, sans-serif;
+  margin: 12px 0;
+}
+
+.auth-subtitle {
+  color: #aaa49a;
+  font-size: 13px;
+  line-height: 1.7;
+  margin-bottom: 28px;
+}
+
+.auth-card label {
+  display: block;
+  text-align: left;
+  color: var(--gold);
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 1.5px;
+  margin: 17px 0 8px;
+}
+
+.auth-card input {
+  width: 100%;
+  padding: 15px;
+  background: #090909;
+  color: white;
+  border: 1px solid #393126;
+  border-radius: 7px;
+  outline: none;
+  font: inherit;
+}
+
+.auth-card input:focus {
+  border-color: var(--gold);
+  box-shadow: 0 0 0 3px #d6ad5718;
+}
+
+.auth-card button:not(.auth-back) {
+  width: 100%;
+  padding: 15px;
+  margin-top: 13px;
+  border-radius: 6px;
+  font-weight: 800;
+  letter-spacing: 1px;
+  cursor: pointer;
+  transition: .25s;
+}
+
+.auth-primary {
+  background: var(--gold);
+  color: #090909;
+  border: 1px solid var(--gold);
+}
+
+.auth-primary:hover {
+  background: #ebc875;
+  transform: translateY(-2px);
+}
+
+.auth-secondary {
+  background: transparent;
+  color: var(--gold);
+  border: 1px solid #806638;
+}
+
+.auth-secondary:hover {
+  background: #d6ad5712;
+}
+
+#auth-message {
+  color: var(--gold);
+  font-size: 12px;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+
+.auth-footer {
+  margin-top: 28px;
+  padding-top: 20px;
+  border-top: 1px solid #30291d;
+  color: #777;
+  font-size: 9px;
+  letter-spacing: 1.5px;
+}
+
+@media(max-width: 500px) {
+  #auth-panel.auth-screen {
+    padding: 16px;
+  }
+
+  .auth-card {
+    padding: 30px 22px;
+  }
+}
