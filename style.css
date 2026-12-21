@@ -103,3 +103,107 @@
   margin: 0 auto 16px;
   border-radius: 12px;
 }
+/* LOGIN PREMIUM SC CARDS E BREAKS */
+
+#auth-panel {
+  max-width: 440px;
+  margin: 55px auto;
+  padding: 38px 30px;
+  background: linear-gradient(145deg, #191919, #0d0d0d);
+  border: 1px solid #806638;
+  border-radius: 16px;
+  box-shadow: 0 15px 50px #0009;
+  text-align: center;
+}
+
+#auth-panel[hidden],
+#admin-panel[hidden] {
+  display: none;
+}
+
+#auth-panel h2 {
+  font-family: Oswald, sans-serif;
+  font-size: 30px;
+  color: var(--gold);
+  letter-spacing: 1px;
+  margin: 0 0 12px;
+}
+
+#auth-panel::before {
+  content: "SC";
+  display: grid;
+  place-items: center;
+  width: 65px;
+  height: 65px;
+  margin: 0 auto 22px;
+  border: 1px solid var(--gold);
+  color: var(--gold);
+  font: 700 30px Oswald, sans-serif;
+}
+
+#auth-panel input {
+  width: 100%;
+  padding: 15px;
+  margin: 9px 0;
+  background: #090909;
+  color: white;
+  border: 1px solid #393126;
+  border-radius: 7px;
+  outline: none;
+  font: inherit;
+}
+
+#auth-panel input:focus {
+  border-color: var(--gold);
+}
+
+#auth-panel button {
+  width: 100%;
+  padding: 14px;
+  margin-top: 12px;
+  border-radius: 7px;
+  cursor: pointer;
+  font-weight: 800;
+  transition: .2s;
+}
+
+#login-submit {
+  background: var(--gold);
+  color: #090909;
+  border: none;
+}
+
+#register-submit {
+  background: transparent;
+  color: var(--gold);
+  border: 1px solid var(--gold);
+}
+
+#auth-close {
+  background: transparent;
+  color: #aaa;
+  border: none;
+}
+
+#auth-message {
+  color: var(--gold);
+  font-size: 13px;
+  margin-top: 18px;
+  overflow-wrap: anywhere;
+}
+
+#admin-panel {
+  max-width: 900px;
+  margin: 35px auto;
+  padding: 30px;
+  background: #141414;
+  border: 1px solid var(--gold);
+  border-radius: 12px;
+}
+
+@media(max-width: 500px) {
+  #auth-panel {
+    margin: 30px 18px;
+    padding: 30px 22px;
+  }
+}
