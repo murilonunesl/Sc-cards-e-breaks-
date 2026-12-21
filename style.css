@@ -946,3 +946,273 @@ footer small {
     padding: 30px 22px;
   }
 }
+
+/* =================================
+   SC CARDS - PAINEL ADMINISTRATIVO
+================================= */
+
+#admin-panel {
+  width: min(1100px, 94%);
+  margin: 45px auto;
+  padding: 30px;
+  background: linear-gradient(145deg, #171717, #0b0b0b);
+  border: 1px solid #49391f;
+  border-radius: 16px;
+  color: #f5f1e9;
+  box-shadow: 0 20px 60px #0008;
+}
+
+#admin-panel[hidden] {
+  display: none;
+}
+
+.admin-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 20px;
+  padding-bottom: 25px;
+  border-bottom: 1px solid #30291d;
+}
+
+.admin-heading h2 {
+  margin: 8px 0;
+  color: #f5f1e9;
+  font: 700 32px Oswald, sans-serif;
+}
+
+.admin-heading p {
+  color: #aaa49a;
+  margin: 0;
+  font-size: 13px;
+}
+
+#admin-logout {
+  padding: 11px 20px;
+  background: transparent;
+  border: 1px solid #806638;
+  border-radius: 6px;
+  color: #d6ad57;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+#admin-logout:hover {
+  background: #d6ad5718;
+}
+
+.admin-menu {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 14px;
+  margin: 28px 0;
+}
+
+.admin-tab {
+  min-height: 100px;
+  padding: 20px 12px;
+  background: #141414;
+  border: 1px solid #30291d;
+  border-radius: 10px;
+  color: #aaa49a;
+  font: 700 15px Oswald, sans-serif;
+  letter-spacing: 1px;
+  cursor: pointer;
+  transition: .25s;
+}
+
+.admin-tab:hover {
+  border-color: #806638;
+  color: #d6ad57;
+  transform: translateY(-2px);
+}
+
+.admin-tab.active {
+  background: linear-gradient(145deg, #302516, #17130d);
+  border-color: #d6ad57;
+  color: #e5bd69;
+  box-shadow: 0 5px 25px #d6ad5715;
+}
+
+.admin-view {
+  padding: 25px;
+  background: #101010;
+  border: 1px solid #30291d;
+  border-radius: 10px;
+}
+
+.admin-view[hidden] {
+  display: none;
+}
+
+.admin-view h3 {
+  margin: 0 0 10px;
+  color: #e5bd69;
+  font: 700 23px Oswald, sans-serif;
+}
+
+.admin-view p {
+  color: #aaa49a;
+  font-size: 13px;
+  line-height: 1.7;
+}
+
+.admin-break-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding: 16px;
+  margin-top: 12px;
+  background: #191919;
+  border: 1px solid #30291d;
+  border-radius: 8px;
+  color: #eee;
+}
+
+.admin-break-item span {
+  color: #d6ad57;
+  font-size: 12px;
+}
+
+#admin-break-select,
+#admin-panel input {
+  width: 100%;
+  padding: 14px;
+  margin: 12px 0;
+  background: #090909;
+  color: #f5f1e9;
+  border: 1px solid #49391f;
+  border-radius: 7px;
+  font: inherit;
+}
+
+#admin-break-select:focus,
+#admin-panel input:focus {
+  outline: none;
+  border-color: #d6ad57;
+}
+
+#admin-spots-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(85px, 1fr));
+  gap: 10px;
+  margin: 20px 0;
+}
+
+.admin-spot {
+  min-height: 75px;
+  padding: 10px 5px;
+  background: #171717;
+  border: 1px solid #393126;
+  border-radius: 8px;
+  color: #eee;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: 5px;
+}
+
+.admin-spot strong {
+  font-size: 20px;
+}
+
+.admin-spot small {
+  font-size: 10px;
+  overflow-wrap: anywhere;
+}
+
+.admin-spot.available {
+  border-color: #397b50;
+}
+
+.admin-spot.reserved {
+  border-color: #b58b39;
+  background: #302515;
+}
+
+.admin-spot.paid {
+  border-color: #555;
+  background: #252525;
+}
+
+#admin-reservation-editor {
+  padding: 20px;
+  margin-top: 20px;
+  background: #191919;
+  border: 1px solid #806638;
+  border-radius: 10px;
+}
+
+#admin-reservation-editor h4 {
+  color: #e5bd69;
+  font: 700 20px Oswald, sans-serif;
+}
+
+#admin-reservation-editor label {
+  display: block;
+  color: #d6ad57;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 1px;
+  margin-top: 15px;
+}
+
+#admin-reservation-editor button {
+  width: 100%;
+  padding: 13px;
+  margin-top: 10px;
+  background: #d6ad57;
+  border: 1px solid #d6ad57;
+  border-radius: 6px;
+  color: #090909;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+#admin-reservation-editor button:hover {
+  background: #edca7a;
+}
+
+#admin-reservation-editor #admin-release-button {
+  background: transparent;
+  color: #d6ad57;
+}
+
+#admin-feedback {
+  color: #d6ad57;
+  overflow-wrap: anywhere;
+}
+
+@media(max-width: 600px) {
+  #admin-panel {
+    width: 94%;
+    padding: 18px;
+    margin: 25px auto;
+  }
+
+  .admin-heading h2 {
+    font-size: 25px;
+  }
+
+  .admin-menu {
+    gap: 7px;
+  }
+
+  .admin-tab {
+    min-height: 75px;
+    padding: 12px 5px;
+    font-size: 12px;
+  }
+
+  .admin-view {
+    padding: 16px;
+  }
+
+  #admin-spots-grid {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+
