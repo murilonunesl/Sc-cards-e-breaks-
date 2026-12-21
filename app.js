@@ -78,9 +78,7 @@ async function carregarBreaks() {
   }
 }
 
-  try {
-    const { data, error } = await cliente
-      .from("breaks")
+  
       .select("*")
       .eq("status", "open");
 
