@@ -289,6 +289,8 @@ const adminPanel = document.getElementById("admin-panel");
 const loginButton = document.getElementById("loginButton");
 const authMessage = document.getElementById("auth-message");
 
+let adminSelectedSpot = null;
+
 loginButton.addEventListener("click", () => {
   authPanel.hidden = !authPanel.hidden;
 });
@@ -303,7 +305,7 @@ async function entrarNaConta() {
 
   authMessage.textContent = "Verificando acesso...";
 
-  const { data, error } = await cliente.auth.signInWithPassword({
+  const { error } = await cliente.auth.signInWithPassword({
     email,
     password
   });
@@ -325,7 +327,7 @@ async function entrarNaConta() {
 
   if (admin === true) {
     adminPanel.hidden = false;
-    authMessage.textContent = "Acesso administrativo autorizado!";
+    await carregarPainelAdmin();
   } else {
     authMessage.textContent =
       "Login realizado! Área de cliente em construção.";
@@ -349,8 +351,70 @@ document.getElementById("register-submit")
 
     authMessage.textContent = error
       ? "Erro: " + error.message
-      : "Cadastro enviado! Confira seu e-mail para confirmar a conta.";
+      : "Cadastro enviado! Confira seu e-mail.";
+  });
+
+// ABAS DO PAINEL
+document.querySelectorAll(".admin-tab").forEach(botao => {
+  botao.addEventListener("click", () => {
+    document.querySelectorAll(".admin-tab").forEach(b =>
+      b.classList.remove("active")
+    );
+
+    document.querySelectorAll(".admin-view").forEach(view =>
+      view.hidden = true
+    );
+
+    botao.classList.add("active");
+
+    const view = document.getElementById(
+      "admin-" + botao.dataset.view + "-view"
+    );
+
+    if (view) view.hidden = false;
+  });
+});
+
+// CARREGAR BREAKS NO PAINEL
+async function carregarPainelAdmin() {
+  const { data, error } = await cliente
+    .from("breaks")
+    .select("id,title,status")
+    .order("created_at", { ascending: false });
+
+  const listaAdmin = document.getElementById("admin-breaks-list");
+  const seletor = document.getElementById("admin-break-select");
+
+  if (error) {
+    listaAdmin.textContent = "Erro: " + error.message;
+    return;
+  }
+
+  seletor.innerHTML = '<option value="">Selecione um break</option>';
+
+  (data || []).forEach(item => {
+    const opcao = document.createElement("option");
+    opcao.value = item.id;
+    opcao.textContent = item.title;
+    seletor.appendChild(opcao);
+  });
+
+  listaAdmin.innerHTML = (data || []).map(item => `
+    <div class="admin-break-item">
+      <strong>${escapar(item.title)}</strong>
+      <span>${escapar(item.status)}</span>
+    </div>
+  `).join("") || "Nenhum break cadastrado.";
+}
+
+// SAIR DO PAINEL
+document.getElementById("admin-logout")
+  .addEventListener("click", async () => {
+    await cliente.auth.signOut();
+    adminPanel.hidden = true;
+    authPanel.hidden = true;
   });
 
 // INICIAR SITE
 carregarBreaks();
+
