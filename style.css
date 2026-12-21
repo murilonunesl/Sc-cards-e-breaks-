@@ -207,3 +207,125 @@
     padding: 30px 22px;
   }
 }
+
+/* =================================
+   SC CARDS - DETALHES PREMIUM
+================================= */
+
+.break-detail {
+  max-width: 1100px;
+  margin: 35px auto;
+  padding: 30px;
+  background: #0e0e0e;
+  border: 1px solid #30291d;
+  border-radius: 16px;
+}
+
+#back-to-breaks {
+  margin-bottom: 25px;
+  border-radius: 5px;
+  transition: .2s;
+}
+
+#back-to-breaks:hover {
+  background: var(--gold);
+  color: #090909;
+}
+
+.break-product-image {
+  width: 100%;
+  max-width: 650px;
+  max-height: 350px;
+  object-fit: contain;
+  margin: 15px auto 30px;
+  display: block;
+}
+
+.break-detail h2 {
+  font: 700 clamp(30px, 5vw, 44px) Oswald, sans-serif;
+  color: var(--gold);
+  margin: 20px 0 12px;
+}
+
+.break-detail h3 {
+  font: 600 25px Oswald, sans-serif;
+  color: var(--gold);
+  margin: 38px 0 18px;
+}
+
+.break-detail p {
+  color: #bdb7ac;
+  line-height: 1.8;
+}
+
+#spots-grid {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 12px;
+  margin: 22px 0;
+}
+
+.spot-item {
+  background: linear-gradient(145deg,#1c1c1c,#111);
+  border: 1px solid #403722;
+  border-radius: 10px;
+  padding: 18px 8px;
+  transition: .2s;
+}
+
+.spot-item:hover {
+  border-color: var(--gold);
+  transform: translateY(-3px);
+}
+
+.spot-item strong {
+  font: 700 27px Oswald, sans-serif;
+  color: var(--gold);
+  margin-bottom: 6px;
+}
+
+.spot-item span {
+  font-size: 12px;
+  color: #bdb7ac;
+}
+
+.related-item {
+  display: inline-block;
+  vertical-align: top;
+  width: 220px;
+  min-height: 105px;
+  margin: 8px;
+  padding: 18px;
+  background: #171717;
+  border: 1px solid #332b1e;
+  border-radius: 10px;
+}
+
+.related-item strong {
+  color: #fff;
+}
+
+.image-placeholder {
+  max-width: 650px;
+  background: #171717;
+  border-color: #66532f;
+}
+
+@media(max-width:650px) {
+  .break-detail {
+    margin: 15px 10px;
+    padding: 20px 15px;
+  }
+
+  #spots-grid {
+    grid-template-columns: repeat(3, 1fr);
+    gap: 9px;
+  }
+
+  .related-item {
+    width: calc(50% - 18px);
+    margin: 7px;
+    padding: 13px;
+  }
+}
+
