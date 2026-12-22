@@ -1401,3 +1401,199 @@ footer small {
     margin: 6px 0;
   }
 }
+
+/* =========================================
+   SC CARDS & BREAKS — VISUAL DOS CARDS
+   ========================================= */
+
+/* CARDS DISPONÍVEIS NA LOJA */
+.cards-store-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 22px;
+  width: 100%;
+  margin-top: 24px;
+}
+
+.store-card {
+  background: linear-gradient(145deg, #191714, #0e0e0e);
+  border: 1px solid #40341f;
+  border-radius: 18px;
+  overflow: hidden;
+  transition: transform 0.2s, border-color 0.2s;
+}
+
+.store-card:hover {
+  transform: translateY(-3px);
+  border-color: #d3ad62;
+}
+
+.store-card img,
+.store-card-placeholder {
+  display: block;
+  width: 100%;
+  height: 230px;
+  object-fit: contain;
+  background: #151515;
+}
+
+.store-card-placeholder {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #d3ad62;
+  font-weight: 800;
+  letter-spacing: 3px;
+  font-size: 20px;
+}
+
+.store-card-info {
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.store-card-info h3 {
+  font-size: 22px;
+  line-height: 1.3;
+  margin: 0;
+  color: #fff;
+  overflow-wrap: anywhere;
+}
+
+.store-card-info p {
+  margin: 0;
+  color: #aaa49a;
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.store-card-info strong {
+  color: #d3ad62;
+  font-size: 23px;
+  font-weight: 800;
+}
+
+/* LISTA DE CARDS NO PAINEL */
+#admin-cards-list {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 16px;
+  margin-top: 24px;
+}
+
+#admin-cards-list .admin-break-item {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 10px 16px;
+  align-items: center;
+  padding: 20px;
+  background: linear-gradient(145deg, #1b1916, #111);
+  border: 1px solid #4a3920;
+  border-radius: 16px;
+  min-width: 0;
+}
+
+#admin-cards-list .admin-break-item > strong {
+  color: #f8f5ef;
+  font-size: 20px;
+  overflow-wrap: anywhere;
+  grid-column: 1;
+}
+
+#admin-cards-list .admin-break-item > p {
+  color: #d3ad62;
+  font-size: 20px;
+  font-weight: 800;
+  margin: 0;
+  grid-column: 1;
+}
+
+#admin-cards-list .admin-break-item > span {
+  grid-column: 2;
+  grid-row: 1 / 3;
+  padding: 7px 10px;
+  border-radius: 30px;
+  background: #242014;
+  color: #d3ad62;
+  font-size: 12px;
+  text-align: center;
+  white-space: nowrap;
+}
+
+#admin-cards-list .admin-break-item > div {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  margin-top: 12px;
+  padding-top: 16px;
+  border-top: 1px solid #393022;
+}
+
+#admin-cards-list .admin-break-item button {
+  width: 100%;
+  min-width: 0;
+  min-height: 46px;
+  padding: 11px 8px;
+  border-radius: 10px;
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.5px;
+  cursor: pointer;
+  transition: opacity 0.2s;
+}
+
+#admin-cards-list .admin-break-item button:hover {
+  opacity: 0.85;
+}
+
+/* EDITAR */
+#admin-cards-list .admin-break-item button:nth-child(1) {
+  background: #d3ad62;
+  border: 1px solid #d3ad62;
+  color: #101010;
+}
+
+/* VENDIDO */
+#admin-cards-list .admin-break-item button:nth-child(2) {
+  background: transparent;
+  border: 1px solid #d3ad62;
+  color: #d3ad62;
+}
+
+/* EXCLUIR */
+#admin-cards-list .admin-break-item button:nth-child(3) {
+  grid-column: 1 / -1;
+  background: transparent;
+  border: 1px solid #573333;
+  color: #db9292;
+}
+
+/* AJUSTES PARA CELULAR */
+@media (max-width: 600px) {
+  .cards-store-grid {
+    grid-template-columns: 1fr;
+    gap: 18px;
+  }
+
+  #admin-cards-list .admin-break-item {
+    padding: 16px;
+    gap: 8px 12px;
+  }
+
+  #admin-cards-list .admin-break-item > strong {
+    font-size: 19px;
+  }
+
+  #admin-cards-list .admin-break-item > span {
+    font-size: 11px;
+  }
+
+  .store-card img,
+  .store-card-placeholder {
+    height: 210px;
+  }
+}
+
