@@ -1010,3 +1010,87 @@ carregarCardsLoja();
     }
   });
 })();
+/* ADICIONAR CARDS AO CARRINHO */
+
+const carrinho = [];
+
+document.addEventListener("click", async (evento) => {
+  const botao = evento.target.closest(".add-to-cart");
+  if (!botao) return;
+
+  const id = botao.dataset.id;
+
+  const { data: card, error } = await cliente
+    .from("cards")
+    .select("id,title,price,image_url,status")
+    .eq("id", id)
+    .eq("status", "published")
+    .single();
+
+  if (error || !card) {
+    alert("Este card não está disponível.");
+    return;
+  }
+
+  if (carrinho.some(item => item.id === card.id)) {
+    alert("Este card já está no carrinho.");
+    return;
+  }
+
+  carrinho.push(card);
+  atualizarCarrinho();
+
+  document.getElementById("cartButton").click();
+});
+
+function atualizarCarrinho() {
+  const area = document.getElementById("cart-items");
+  const totalElemento = document.getElementById("cart-total-value");
+  const contador = document.getElementById("cartCount");
+
+  contador.textContent = carrinho.length;
+
+  const total = carrinho.reduce(
+    (soma, card) => soma + Number(card.price || 0),
+    0
+  );
+
+  totalElemento.textContent = "R$ " + formatarPreco(total);
+
+  if (carrinho.length === 0) {
+    area.innerHTML = `
+      <div class="cart-empty">
+        <span>🛒</span>
+        <h3>Seu carrinho está vazio</h3>
+        <p>Explore nossos cards disponíveis.</p>
+      </div>
+    `;
+    return;
+  }
+
+  area.innerHTML = carrinho.map(card => `
+    <div class="cart-item">
+      <strong>${escapar(card.title)}</strong>
+      <span>R$ ${formatarPreco(card.price)}</span>
+      <button type="button"
+        class="remove-from-cart"
+        data-id="${escapar(card.id)}">
+        REMOVER
+      </button>
+    </div>
+  `).join("");
+}
+
+document.addEventListener("click", (evento) => {
+  const botao = evento.target.closest(".remove-from-cart");
+  if (!botao) return;
+
+  const indice = carrinho.findIndex(
+    item => String(item.id) === botao.dataset.id
+  );
+
+  if (indice !== -1) {
+    carrinho.splice(indice, 1);
+    atualizarCarrinho();
+  }
+});
