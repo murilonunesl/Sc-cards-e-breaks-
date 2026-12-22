@@ -2249,4 +2249,20 @@ footer small {
     padding: 18px;
   }
 }
+/* BOTÃO COMPACTO DO CARRINHO */
 
+.store-card .add-to-cart {
+  display: block;
+  width: calc(100% - 20px);
+  margin: 12px auto 16px;
+  padding: 12px 6px;
+  border: 1px solid #d6ad57;
+  border-radius: 10px;
+  background: #d6ad57;
+  color: #090909;
+  font-size: 11px;
+  font-weight: 800;
+  line-height: 1.4;
+  text-align: center;
+  cursor: pointer;
+}
