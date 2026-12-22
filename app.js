@@ -684,7 +684,6 @@ async function editarCard(id) {
   document.getElementById("admin-card-form").hidden = false;
   document.getElementById("admin-card-form").style.display = "block";
 
-  alert("Dados carregados. A função de salvar alterações será ativada na próxima etapa.");
 }
 
 carregarCardsAdmin();
