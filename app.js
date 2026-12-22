@@ -692,10 +692,38 @@ let cardEmEdicao = null;
 
 const editarCardOriginal = editarCard;
 
+async function carregarCategoriasCard(id) {
+  const { data: card, error } = await cliente
+    .from("cards")
+    .select("sport,card_types,serial_number")
+    .eq("id", id)
+    .single();
+
+  if (error) {
+    console.error("Erro ao carregar categorias:", error);
+    return;
+  }
+
+  document.getElementById("card-sport").value =
+    card.sport || "outros";
+
+  document.getElementById("card-serial-number").value =
+    card.serial_number || "";
+
+  const tipos = card.card_types || [];
+
+  document.querySelectorAll(
+    'input[name="card-type"]'
+  ).forEach(opcao => {
+    opcao.checked = tipos.includes(
+
+
 editarCard = async function(id) {
   cardEmEdicao = id;
   await editarCardOriginal(id);
+  await carregarCategoriasCard(id);
 };
+      
 
 // SUBSTITUI O COMPORTAMENTO DO BOTÃO SALVAR
 const botaoSalvarEdicao = document.getElementById("admin-save-card");
