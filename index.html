@@ -1,3 +1,4 @@
+
 <!doctype html>
 <html lang="pt-BR">
 <head>
@@ -5,275 +6,261 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#090909">
   <title>SC CARDS E BREAKS</title>
-<link rel="stylesheet" href="style.css?v=20261222-5">
+  <link rel="stylesheet" href="style.css?v=20261222-5">
 </head>
 <body>
   <header class="topbar">
-    <a class="brand" href="#"><span class="brand-mark">SC</span><span>SC CARDS <b>E BREAKS</b></span></a>
-    <nav><a href="#cards">Cards à venda</a><a href="#breaks">Breaks</a></nav>
-<button class="login" id="loginButton" type="button">Entrar</button>
+    <a class="brand" href="#">
+      <span class="brand-mark">SC</span>
+      <span>SC CARDS <b>E BREAKS</b></span>
+    </a>
+    <nav>
+      <a href="#cards">Cards à venda</a>
+      <a href="#breaks">Breaks</a>
+    </nav>
+    <button class="login" id="loginButton" type="button">Entrar</button>
   </header>
+
   <section id="auth-panel" class="auth-screen" hidden>
-  <div class="auth-card">
-
-    <button id="auth-close" class="auth-back" type="button">
-      ← VOLTAR AO SITE
-    </button>
-
-    <div class="auth-logo">SC</div>
-
-    <p class="eyebrow">SC CARDS & BREAKS</p>
-
-    <h2 id="auth-title">BEM-VINDO DE VOLTA</h2>
-
-    <p class="auth-subtitle">
-      Entre na sua conta e continue no universo dos colecionáveis.
-    </p>
-
-    <label for="auth-email">E-MAIL</label>
-    <input id="auth-email" type="email"
-      placeholder="Digite seu e-mail">
-
-    <label for="auth-password">SENHA</label>
-    <input id="auth-password" type="password"
-      placeholder="Digite sua senha">
-
-    <button id="login-submit" class="auth-primary" type="button">
-      ENTRAR NA CONTA
-    </button>
-
-    <button id="register-submit" class="auth-secondary" type="button">
-      CRIAR MINHA CONTA
-    </button>
-
-    <p id="auth-message"></p>
-
-    <div class="auth-footer">
-      SC CARDS & BREAKS • COLECIONE COM PAIXÃO
-    </div>
-
-  </div>
-</section>
-
- 
-<section id="admin-panel" class="admin-panel" hidden>
-
-  <div class="admin-heading">
-    <div>
-      <span class="eyebrow">SC CARDS & BREAKS</span>
-      <h2>Painel administrativo</h2>
-      <p>Gerencie sua loja e seus breaks.</p>
-    </div>
-    <button id="admin-logout" type="button">SAIR</button>
-  </div>
-
-  <div class="admin-menu">
-    <button class="admin-tab active" data-view="breaks" type="button">
-      BREAKS
-    </button>
-    <button class="admin-tab" data-view="reservations" type="button">
-      RESERVAS
-    </button>
-    <button class="admin-tab" data-view="cards" type="button">
-      CARDS
-    </button>
-  </div>
-
-  <div id="admin-breaks-view" class="admin-view">
-    <h3>Gerenciar breaks</h3>
-    <p>Área de cadastro e edição dos seus breaks.</p>
-    <div id="admin-breaks-list"></div>
-  </div>
-
-  <div id="admin-reservations-view" class="admin-view" hidden>
-    <h3>Gerenciar números</h3>
-    <p>Escolha um break para administrar suas reservas.</p>
-
-    <select id="admin-break-select">
-      <option value="">Selecione um break</option>
-    </select>
-
-    <div id="admin-spots-grid">
-      Selecione um break para visualizar os números.
-    </div>
-
-    <div id="admin-reservation-editor" hidden>
-      <h4 id="admin-selected-spot">Número selecionado</h4>
-
-      <label for="admin-reserved-name">Nome da pessoa</label>
-      <input id="admin-reserved-name"
-        type="text"
-        placeholder="Digite o nome">
-
-      <button id="admin-reserve-button" type="button">
-        RESERVAR NÚMERO
+    <div class="auth-card">
+      <button id="auth-close" class="auth-back" type="button">
+        ← VOLTAR AO SITE
       </button>
-
-      <button id="admin-paid-button" type="button">
-        MARCAR COMO PAGO
+      <div class="auth-logo">SC</div>
+      <p class="eyebrow">SC CARDS & BREAKS</p>
+      <h2 id="auth-title">BEM-VINDO DE VOLTA</h2>
+      <p class="auth-subtitle">
+        Entre na sua conta e continue no universo dos colecionáveis.
+      </p>
+      <label for="auth-email">E-MAIL</label>
+      <input id="auth-email" type="email" placeholder="Digite seu e-mail">
+      <label for="auth-password">SENHA</label>
+      <input id="auth-password" type="password" placeholder="Digite sua senha">
+      <button id="login-submit" class="auth-primary" type="button">
+        ENTRAR NA CONTA
       </button>
+      <button id="register-submit" class="auth-secondary" type="button">
+        CRIAR MINHA CONTA
+      </button>
+      <p id="auth-message"></p>
+      <div class="auth-footer">
+        SC CARDS & BREAKS • COLECIONE COM PAIXÃO
+      </div>
+    </div>
+  </section>
 
-      <button id="admin-release-button" type="button">
-        LIBERAR NÚMERO
+  <section id="admin-panel" class="admin-panel" hidden>
+    <div class="admin-heading">
+      <div>
+        <span class="eyebrow">SC CARDS & BREAKS</span>
+        <h2>Painel administrativo</h2>
+        <p>Gerencie sua loja e seus breaks.</p>
+      </div>
+      <button id="admin-logout" type="button">SAIR</button>
+    </div>
+
+    <div class="admin-menu">
+      <button class="admin-tab active" data-view="breaks" type="button">
+        BREAKS
+      </button>
+      <button class="admin-tab" data-view="reservations" type="button">
+        RESERVAS
+      </button>
+      <button class="admin-tab" data-view="cards" type="button">
+        CARDS
       </button>
     </div>
-  </div>
 
-  <div id="admin-cards-view" class="admin-view" hidden>
-  <h3>Gerenciar cards</h3>
-  <p>Cadastre e organize os cards disponíveis na sua loja.</p>
+    <div id="admin-breaks-view" class="admin-view">
+      <h3>Gerenciar breaks</h3>
+      <p>Área de cadastro e edição dos seus breaks.</p>
+      <div id="admin-breaks-list"></div>
+    </div>
 
-  <button id="admin-new-card" type="button">
-    + CADASTRAR NOVO CARD
-  </button>
+    <div id="admin-reservations-view" class="admin-view" hidden>
+      <h3>Gerenciar números</h3>
+      <p>Escolha um break para administrar suas reservas.</p>
 
-  <div id="admin-card-form" hidden>
-    <h3>Novo card</h3>
+      <select id="admin-break-select">
+        <option value="">Selecione um break</option>
+      </select>
 
-    <label for="card-title">Nome do card</label>
-    <input id="card-title" type="text"
-      placeholder="Ex.: Neymar Topps Chrome">
+      <div id="admin-spots-grid">
+        Selecione um break para visualizar os números.
+      </div>
 
-<!-- CATEGORIAS DO CARD -->
+      <div id="admin-reservation-editor" hidden>
+        <h4 id="admin-selected-spot">Número selecionado</h4>
+        <label for="admin-reserved-name">Nome da pessoa</label>
+        <input id="admin-reserved-name" type="text" placeholder="Digite o nome">
 
-<label for="card-sport">Esporte</label>
-<select id="card-sport">
-  <option value="futebol">⚽ Futebol</option>
-  <option value="basquete">🏀 Basquete</option>
-  <option value="outros">🏆 Outros</option>
-</select>
+        <button id="admin-reserve-button" type="button">
+          RESERVAR NÚMERO
+        </button>
+        <button id="admin-paid-button" type="button">
+          MARCAR COMO PAGO
+        </button>
+        <button id="admin-release-button" type="button">
+          LIBERAR NÚMERO
+        </button>
+      </div>
+    </div>
 
-<label>Características do card</label>
+    <div id="admin-cards-view" class="admin-view" hidden>
+      <h3>Gerenciar cards</h3>
+      <p>Cadastre e organize os cards disponíveis na sua loja.</p>
 
-<div class="card-type-options">
-  <label>
-    <input type="checkbox" name="card-type" value="base">
-    Base
-  </label>
+      <button id="admin-new-card" type="button">
+        + CADASTRAR NOVO CARD
+      </button>
 
-  <label>
-    <input type="checkbox" name="card-type" value="numerado">
-    Numerado
-  </label>
+      <div id="admin-card-form" hidden>
+        <h3>Novo card</h3>
 
-  <label>
-    <input type="checkbox" name="card-type" value="auto">
-    Autógrafo
-  </label>
+        <label for="card-title">Nome do card</label>
+        <input id="card-title" type="text"
+          placeholder="Ex.: Neymar Topps Chrome">
 
-  <label>
-    <input type="checkbox" name="card-type" value="memorabilia">
-    Memorabilia
-  </label>
+        <label for="card-sport">Esporte</label>
+        <select id="card-sport">
+          <option value="futebol">⚽ Futebol</option>
+          <option value="basquete">🏀 Basquete</option>
+          <option value="outros">🏆 Outros</option>
+        </select>
 
-  <label>
-    <input type="checkbox" name="card-type" value="rookie">
-    Rookie
-  </label>
+        <label>Características do card</label>
+        <div class="card-type-options">
+          <label>
+            <input type="checkbox" name="card-type" value="base">
+            Base
+          </label>
+          <label>
+            <input type="checkbox" name="card-type" value="numerado">
+            Numerado
+          </label>
+          <label>
+            <input type="checkbox" name="card-type" value="auto">
+            Autógrafo
+          </label>
+          <label>
+            <input type="checkbox" name="card-type" value="memorabilia">
+            Memorabilia
+          </label>
+          <label>
+            <input type="checkbox" name="card-type" value="rookie">
+            Rookie
+          </label>
+          <label>
+            <input type="checkbox" name="card-type" value="outros">
+            Outros
+          </label>
+        </div>
 
-  <label>
-    <input type="checkbox" name="card-type" value="outros">
-    Outros
-  </label>
-</div>
+        <label for="card-serial-number">Numeração (opcional)</label>
+        <input id="card-serial-number" type="text"
+          placeholder="Ex.: 12/99">
 
-<label for="card-serial-number">Numeração (opcional)</label>
-<input
-  id="card-serial-number"
-  type="text"
-  placeholder="Ex.: 12/99"
->
+        <label for="card-description">Descrição</label>
+        <textarea id="card-description" rows="4"
+          placeholder="Jogador, coleção, ano e detalhes"></textarea>
 
-    <label for="card-description">Descrição</label>
-    <textarea id="card-description" rows="4"
-      placeholder="Jogador, coleção, ano e detalhes"></textarea>
+        <label for="card-price">Preço (R$)</label>
+        <input id="card-price" type="number"
+          min="0" step="0.01" placeholder="0,00">
 
-    <label for="card-price">Preço (R$)</label>
-    <input id="card-price" type="number"
-      min="0" step="0.01" placeholder="0,00">
+        <label for="card-image">Link da foto</label>
+        <input id="card-image" type="url"
+          placeholder="https://...">
 
-    <label for="card-image">Link da foto</label>
-    <input id="card-image" type="url"
-      placeholder="https://...">
+        <label for="card-status">Disponibilidade</label>
+        <select id="card-status">
+          <option value="published">Disponível para venda</option>
+          <option value="draft">Rascunho</option>
+        </select>
 
-    <label for="card-status">Disponibilidade</label>
-    <select id="card-status">
-      <option value="published">Disponível para venda</option>
-      <option value="draft">Rascunho</option>
-    </select>
+        <button id="admin-save-card" type="button">
+          SALVAR CARD
+        </button>
+        <button id="admin-cancel-card" type="button">
+          CANCELAR
+        </button>
+        <p id="admin-card-message"></p>
+      </div>
 
-    <button id="admin-save-card" type="button">
-      SALVAR CARD
-    </button>
-
-    <button id="admin-cancel-card" type="button">
-      CANCELAR
-    </button>
-
-    <p id="admin-card-message"></p>
-  </div>
-
-  <div id="admin-cards-list"></div>
-</div>
-
-</section>
+      <div id="admin-cards-list"></div>
+    </div>
+  </section>
 
   <main>
     <section class="hero">
       <p class="eyebrow">COLECIONE • PARTICIPE • ENCONTRE</p>
       <h1>SUA PRÓXIMA<br><em>GRANDE CARTA</em><br>COMEÇA AQUI.</h1>
-      <p class="intro">Cards especiais e breaks de cards esportivos em um só lugar.</p>
-      <div class="hero-actions"><a class="gold-button" href="#breaks">Ver breaks</a><a class="outline-button" href="#cards">Explorar cards</a></div>
+      <p class="intro">
+        Cards especiais e breaks de cards esportivos em um só lugar.
+      </p>
+      <div class="hero-actions">
+        <a class="gold-button" href="#breaks">Ver breaks</a>
+        <a class="outline-button" href="#cards">Explorar cards</a>
+      </div>
     </section>
+
     <section class="section" id="breaks">
-    <div class="cards-shop-heading" hidden>
-  <span class="eyebrow">COLECIONE O EXTRAORDINÁRIO</span>
-  <h2>CARDS <em>À VENDA</em></h2>
-  <p>Encontre cards especiais para sua coleção.</p>
-</div>
+      <div class="section-heading">
+        <div>
+          <p class="eyebrow">PARTICIPE</p>
+          <h2>BREAKS <em>ABERTOS</em></h2>
+        </div>
+        <span class="section-note">Novas oportunidades</span>
+      </div>
 
-<div class="cards-shop-tools" hidden>
-  <input
-    type="search"
-    id="cards-search"
-    placeholder="Buscar jogador ou card..."
-    aria-label="Buscar cards"
-  >
+      <div id="breaks-list">
+        <p>Carregando breaks...</p>
+      </div>
 
-  <div class="cards-filters">
-    <button type="button" class="active" data-filter="todos">Todos</button>
-    <button type="button" data-filter="futebol">Futebol</button>
-    <button type="button" data-filter="basquete">Basquete</button>
-    <button type="button" data-filter="outros">Outros</button>
-  </div>
-</div>
-      <div class="section-heading"><div><p class="eyebrow">PARTICIPE</p><h2>BREAKS <em>ABERTOS</em></h2></div><span class="section-note">Novas oportunidades</span></div>
-<div id="breaks-list">
-  <p>Carregando breaks...</p>
-</div>
-
-<div id="break-detail" class="break-detail" hidden>
-  <button id="back-to-breaks" type="button">
-    ← Voltar aos breaks
-  </button>
-
-  <div id="break-detail-content"></div>
-</div>
+      <div id="break-detail" class="break-detail" hidden>
+        <button id="back-to-breaks" type="button">
+          ← Voltar aos breaks
+        </button>
+        <div id="break-detail-content"></div>
+      </div>
     </section>
+
     <section class="section" id="cards">
       <div class="cards-shop-heading">
-  <span class="eyebrow">COLECIONE O EXTRAORDINÁRIO</span>
-  <h2>CARDS <em>À VENDA</em></h2>
-  <p>Encontre cards especiais para sua coleção.</p>
-</div>
-        <div class="empty-state">
-    <p>Em breve teremos cards disponíveis.</p>
-  </div>
-    </section>
+        <span class="eyebrow">COLECIONE O EXTRAORDINÁRIO</span>
+        <h2>CARDS <em>À VENDA</em></h2>
+        <p>Encontre cards especiais para sua coleção.</p>
+      </div>
 
+      <div class="cards-shop-tools">
+        <input
+          type="search"
+          id="cards-search"
+          placeholder="Buscar jogador ou card..."
+          aria-label="Buscar cards"
+        >
+
+        <div class="cards-filters">
+          <button type="button" class="active" data-filter="todos">Todos</button>
+          <button type="button" data-filter="futebol">Futebol</button>
+          <button type="button" data-filter="basquete">Basquete</button>
+          <button type="button" data-filter="outros">Outros</button>
+        </div>
+      </div>
+
+      <div class="empty-state">
+        <p>Em breve teremos cards disponíveis.</p>
+      </div>
+    </section>
   </main>
-  <footer><span class="brand-mark small">SC</span><p>SC CARDS E BREAKS</p><small>Cards esportivos • Breaks • Colecionismo</small></footer>
+
+  <footer>
+    <span class="brand-mark small">SC</span>
+    <p>SC CARDS E BREAKS</p>
+    <small>Cards esportivos • Breaks • Colecionismo</small>
+  </footer>
+
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="app.js?v=20261222-2"></script>
+  <script src="app.js?v=20261222-2"></script>
 </body>
 </html>
