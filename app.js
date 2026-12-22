@@ -597,3 +597,94 @@ async function carregarCardsLoja() {
 }
 
 carregarCardsLoja();
+// LISTAR CARDS NO PAINEL ADMINISTRATIVO
+async function carregarCardsAdmin() {
+  const area = document.getElementById("admin-cards-list");
+  if (!area) return;
+
+  const { data, error } = await cliente
+    .from("cards")
+    .select("*")
+    .order("created_at", { ascending: false });
+
+  if (error) {
+    area.textContent = "Erro ao carregar cards: " + error.message;
+    return;
+  }
+
+  area.innerHTML = (data || []).map(card => `
+    <div class="admin-break-item">
+      <strong>${escapar(card.title)}</strong>
+      <p>R$ ${formatarPreco(card.price)}</p>
+      <span>${card.status === "sold" ? "Vendido" : "Disponível"}</span>
+      <div>
+        <button type="button" onclick="editarCard('${card.id}')">EDITAR</button>
+        <button type="button" onclick="marcarVendido('${card.id}')">VENDIDO</button>
+        <button type="button" onclick="excluirCard('${card.id}')">EXCLUIR</button>
+      </div>
+    </div>
+  `).join("");
+}
+
+// MARCAR CARD COMO VENDIDO
+async function marcarVendido(id) {
+  if (!confirm("Marcar este card como vendido?")) return;
+
+  const { error } = await cliente
+    .from("cards")
+    .update({ status: "sold" })
+    .eq("id", id);
+
+  if (error) {
+    alert("Erro: " + error.message);
+    return;
+  }
+
+  await carregarCardsAdmin();
+  await carregarCardsLoja();
+}
+
+// EXCLUIR CARD
+async function excluirCard(id) {
+  if (!confirm("Deseja excluir este card definitivamente?")) return;
+
+  const { error } = await cliente
+    .from("cards")
+    .delete()
+    .eq("id", id);
+
+  if (error) {
+    alert("Erro: " + error.message);
+    return;
+  }
+
+  await carregarCardsAdmin();
+  await carregarCardsLoja();
+}
+
+// EDITAR CARD
+async function editarCard(id) {
+  const { data: card, error } = await cliente
+    .from("cards")
+    .select("*")
+    .eq("id", id)
+    .single();
+
+  if (error) {
+    alert("Erro: " + error.message);
+    return;
+  }
+
+  document.getElementById("card-title").value = card.title || "";
+  document.getElementById("card-description").value = card.description || "";
+  document.getElementById("card-price").value = card.price;
+  document.getElementById("card-image").value = card.image_url || "";
+  document.getElementById("card-status").value = card.status;
+
+  document.getElementById("admin-card-form").hidden = false;
+  document.getElementById("admin-card-form").style.display = "block";
+
+  alert("Dados carregados. A função de salvar alterações será ativada na próxima etapa.");
+}
+
+carregarCardsAdmin();
