@@ -964,3 +964,43 @@ carregarCardsLoja();
 
   aplicarFiltrosCards();
 })();
+
+/* ABRIR E FECHAR CARRINHO */
+
+(() => {
+  const botao = document.getElementById("cartButton");
+  const janela = document.getElementById("cart-overlay");
+  const fechar = document.getElementById("cart-close");
+
+  if (!botao || !janela || !fechar) {
+    console.warn("Elementos do carrinho não encontrados.");
+    return;
+  }
+
+  function abrirCarrinho() {
+    janela.hidden = false;
+    document.body.style.overflow = "hidden";
+    fechar.focus();
+  }
+
+  function fecharCarrinho() {
+    janela.hidden = true;
+    document.body.style.overflow = "";
+    botao.focus();
+  }
+
+  botao.addEventListener("click", abrirCarrinho);
+  fechar.addEventListener("click", fecharCarrinho);
+
+  janela.addEventListener("click", (evento) => {
+    if (evento.target === janela) {
+      fecharCarrinho();
+    }
+  });
+
+  document.addEventListener("keydown", (evento) => {
+    if (evento.key === "Escape" && !janela.hidden) {
+      fecharCarrinho();
+    }
+  });
+})();
