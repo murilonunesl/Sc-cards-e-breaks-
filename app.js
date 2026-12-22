@@ -357,13 +357,13 @@ document.getElementById("register-submit")
 // ABAS DO PAINEL
 document.querySelectorAll(".admin-tab").forEach(botao => {
   botao.addEventListener("click", () => {
-    document.querySelectorAll(".admin-tab").forEach(b =>
-      b.classList.remove("active")
-    );
+    document.querySelectorAll(".admin-tab").forEach(b => {
+      b.classList.remove("active");
+    });
 
-    document.querySelectorAll(".admin-view").forEach(view =>
-      view.hidden = true
-    );
+    document.querySelectorAll(".admin-view").forEach(view => {
+      view.hidden = true;
+    });
 
     botao.classList.add("active");
 
@@ -374,8 +374,123 @@ document.querySelectorAll(".admin-tab").forEach(botao => {
     if (view) view.hidden = false;
   });
 });
-Gerenciar números
-Escolha um break para administrar suas reservas.
 
+// CARREGAR BREAKS NO PAINEL
+async function carregarPainelAdmin() {
+  const { data, error } = await cliente
+    .from("breaks")
+    .select("id,title,status")
+    .order("created_at", { ascending: false });
 
-Selecione um break para visualizar os números.
+  const listaAdmin = document.getElementById("admin-breaks-list");
+  const seletor = document.getElementById("admin-break-select");
+
+  if (error) {
+    listaAdmin.textContent = "Erro: " + error.message;
+    return;
+  }
+
+  seletor.innerHTML = '<option value="">Selecione um break</option>';
+
+  (data || []).forEach(item => {
+    const opcao = document.createElement("option");
+    opcao.value = item.id;
+    opcao.textContent = item.title;
+    seletor.appendChild(opcao);
+  });
+
+  listaAdmin.innerHTML = (data || []).map(item => `
+    <div class="admin-break-item">
+      <strong>${escapar(item.title)}</strong>
+      <span>${escapar(item.status)}</span>
+    </div>
+  `).join("");
+}
+
+// CARREGAR NÚMEROS
+async function carregarNumerosAdmin() {
+  const seletor = document.getElementById("admin-break-select");
+  const grade = document.getElementById("admin-spots-grid");
+
+  if (!seletor || !grade) return;
+
+  const breakId = seletor.value;
+
+  if (!breakId) {
+    grade.textContent = "Selecione um break.";
+    return;
+  }
+
+  grade.textContent = "Carregando números...";
+
+  const { data, error } = await cliente
+    .from("break_spots")
+    .select("id,spot_number,status")
+    .eq("break_id", breakId)
+    .order("spot_number");
+
+  if (error) {
+    grade.textContent = "Erro: " + error.message;
+    return;
+  }
+
+  grade.innerHTML = "";
+
+  (data || []).forEach(spot => {
+    const botao = document.createElement("button");
+
+    botao.type = "button";
+    botao.className = "admin-spot " + spot.status;
+
+    const status = spot.status === "paid"
+      ? "PAGO"
+      : spot.status === "reserved"
+      ? "RESERVADO"
+      : "LIVRE";
+
+    botao.innerHTML = `
+      <strong>${escapar(spot.spot_number)}</strong>
+      <small>${status}</small>
+    `;
+
+    botao.addEventListener("click", () => {
+      adminSelectedSpot = spot;
+
+      const editor = document.getElementById(
+        "admin-reservation-editor"
+      );
+
+      const titulo = document.getElementById(
+        "admin-selected-spot"
+      );
+
+      const nome = document.getElementById(
+        "admin-reserved-name"
+      );
+
+      if (titulo) {
+        titulo.textContent = "Número " + spot.spot_number;
+      }
+
+      if (nome) nome.value = "";
+      if (editor) editor.hidden = false;
+    });
+
+    grade.appendChild(botao);
+  });
+}
+
+// INICIAR SITE
+carregarBreaks();
+
+// ATIVAR SELETOR
+document.getElementById("admin-break-select")
+  ?.addEventListener("change", carregarNumerosAdmin);
+
+// SAIR DO PAINEL
+document.getElementById("admin-logout")
+  ?.addEventListener("click", async () => {
+    await cliente.auth.signOut();
+    adminPanel.hidden = true;
+    authPanel.hidden = true;
+  });
