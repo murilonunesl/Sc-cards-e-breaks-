@@ -786,6 +786,26 @@ const dados = {
 
     cardEmEdicao = null;
 
+botaoNovoCard?.addEventListener("click", () => {
+  cardEmEdicao = null;
+
+  document.getElementById("card-title").value = "";
+  document.getElementById("card-description").value = "";
+  document.getElementById("card-price").value = "";
+  document.getElementById("card-image").value = "";
+  document.getElementById("card-status").value = "published";
+  document.getElementById("card-sport").value = "futebol";
+  document.getElementById("card-serial-number").value = "";
+
+  document.querySelectorAll(
+    'input[name="card-type"]'
+  ).forEach(opcao => {
+    opcao.checked = false;
+  });
+
+  document.getElementById("admin-card-message").textContent = "";
+});
+
     document.getElementById("card-title").value = "";
     document.getElementById("card-description").value = "";
     document.getElementById("card-price").value = "";
