@@ -501,7 +501,7 @@ const botaoCancelarCard = document.getElementById("admin-cancel-card");
 
 if (botaoNovoCard && formularioCard && botaoCancelarCard) {
   botaoNovoCard.addEventListener("click", () => {
-    formularioCard.hidden = false;
+    formularioCard.style.display = "block";
     botaoNovoCard.hidden = true;
   });
 
