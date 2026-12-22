@@ -712,10 +712,13 @@ async function carregarCategoriasCard(id) {
 
   const tipos = card.card_types || [];
 
-  document.querySelectorAll(
-    'input[name="card-type"]'
-  ).forEach(opcao => {
-    opcao.checked = tipos.includes(
+  
+document.querySelectorAll(
+  'input[name="card-type"]'
+).forEach(opcao => {
+  opcao.checked = tipos.includes(opcao.value);
+});
+}
 
 
 editarCard = async function(id) {
