@@ -134,6 +134,56 @@
     <input id="card-title" type="text"
       placeholder="Ex.: Neymar Topps Chrome">
 
+<!-- CATEGORIAS DO CARD -->
+
+<label for="card-sport">Esporte</label>
+<select id="card-sport">
+  <option value="futebol">⚽ Futebol</option>
+  <option value="basquete">🏀 Basquete</option>
+  <option value="outros">🏆 Outros</option>
+</select>
+
+<label>Características do card</label>
+
+<div class="card-type-options">
+  <label>
+    <input type="checkbox" name="card-type" value="base">
+    Base
+  </label>
+
+  <label>
+    <input type="checkbox" name="card-type" value="numerado">
+    Numerado
+  </label>
+
+  <label>
+    <input type="checkbox" name="card-type" value="auto">
+    Autógrafo
+  </label>
+
+  <label>
+    <input type="checkbox" name="card-type" value="memorabilia">
+    Memorabilia
+  </label>
+
+  <label>
+    <input type="checkbox" name="card-type" value="rookie">
+    Rookie
+  </label>
+
+  <label>
+    <input type="checkbox" name="card-type" value="outros">
+    Outros
+  </label>
+</div>
+
+<label for="card-serial-number">Numeração (opcional)</label>
+<input
+  id="card-serial-number"
+  type="text"
+  placeholder="Ex.: 12/99"
+>
+
     <label for="card-description">Descrição</label>
     <textarea id="card-description" rows="4"
       placeholder="Jogador, coleção, ano e detalhes"></textarea>
