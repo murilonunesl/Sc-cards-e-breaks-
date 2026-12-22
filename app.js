@@ -494,3 +494,19 @@ document.getElementById("admin-logout")
     adminPanel.hidden = true;
     authPanel.hidden = true;
   });
+// FORMULÁRIO DE CADASTRO DE CARDS
+const botaoNovoCard = document.getElementById("admin-new-card");
+const formularioCard = document.getElementById("admin-card-form");
+const botaoCancelarCard = document.getElementById("admin-cancel-card");
+
+if (botaoNovoCard && formularioCard && botaoCancelarCard) {
+  botaoNovoCard.addEventListener("click", () => {
+    formularioCard.hidden = false;
+    botaoNovoCard.hidden = true;
+  });
+
+  botaoCancelarCard.addEventListener("click", () => {
+    formularioCard.hidden = true;
+    botaoNovoCard.hidden = false;
+  });
+}
