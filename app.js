@@ -512,3 +512,7 @@ if (botaoNovoCard && formularioCard && botaoCancelarCard) {
     botaoNovoCard.hidden = false;
   });
 }
+document.getElementById("admin-new-card").onclick = function () {
+  document.getElementById("admin-card-form").style.display = "block";
+  document.getElementById("admin-new-card").style.display = "none";
+};
