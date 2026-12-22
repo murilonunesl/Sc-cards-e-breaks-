@@ -2028,3 +2028,65 @@ footer small {
   }
 }
 
+/* CARRINHO E LOGIN NO CABEÇALHO */
+
+.header-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 10px;
+  flex-shrink: 0;
+}
+
+.cart-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-width: 48px;
+  height: 44px;
+  padding: 0 12px;
+  background: #171717;
+  color: #d6ad57;
+  border: 1px solid #4b3b23;
+  border-radius: 11px;
+  font-size: 19px;
+  cursor: pointer;
+}
+
+.cart-button:hover {
+  border-color: #d6ad57;
+  background: #242017;
+}
+
+#cartCount {
+  font-size: 12px;
+  font-weight: 800;
+  color: #090909;
+  background: #d6ad57;
+  border-radius: 20px;
+  padding: 3px 7px;
+}
+
+.header-actions .login {
+  min-height: 44px;
+  white-space: nowrap;
+}
+
+@media (max-width: 600px) {
+  .header-actions {
+    gap: 7px;
+  }
+
+  .cart-button {
+    min-width: 42px;
+    height: 40px;
+    padding: 0 8px;
+    font-size: 17px;
+  }
+
+  .header-actions .login {
+    min-height: 40px;
+  }
+}
+
