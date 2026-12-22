@@ -688,3 +688,69 @@ async function editarCard(id) {
 }
 
 carregarCardsAdmin();
+// CONTROLE DE EDIÇÃO DOS CARDS
+let cardEmEdicao = null;
+
+const editarCardOriginal = editarCard;
+
+editarCard = async function(id) {
+  await editarCardOriginal(id);
+  cardEmEdicao = id;
+};
+
+// SUBSTITUI O COMPORTAMENTO DO BOTÃO SALVAR
+const botaoSalvarEdicao = document.getElementById("admin-save-card");
+
+if (botaoSalvarEdicao) {
+  const novoBotao = botaoSalvarEdicao.cloneNode(true);
+  botaoSalvarEdicao.replaceWith(novoBotao);
+
+  novoBotao.addEventListener("click", async () => {
+    const titulo = document.getElementById("card-title").value.trim();
+    const descricao = document.getElementById("card-description").value.trim();
+    const preco = document.getElementById("card-price").value;
+    const imagem = document.getElementById("card-image").value.trim();
+    const status = document.getElementById("card-status").value;
+    const mensagem = document.getElementById("admin-card-message");
+
+    if (!titulo || preco === "") {
+      mensagem.textContent = "Preencha o nome e o preço.";
+      return;
+    }
+
+    const dados = {
+      title: titulo,
+      description: descricao,
+      price: Number(preco),
+      image_url: imagem || null,
+      status
+    };
+
+    mensagem.textContent = "Salvando...";
+
+    const consulta = cardEmEdicao
+      ? cliente.from("cards").update(dados).eq("id", cardEmEdicao)
+      : cliente.from("cards").insert(dados);
+
+    const { error } = await consulta;
+
+    if (error) {
+      mensagem.textContent = "Erro: " + error.message;
+      return;
+    }
+
+    mensagem.textContent = cardEmEdicao
+      ? "Card atualizado com sucesso!"
+      : "Card cadastrado com sucesso!";
+
+    cardEmEdicao = null;
+
+    document.getElementById("card-title").value = "";
+    document.getElementById("card-description").value = "";
+    document.getElementById("card-price").value = "";
+    document.getElementById("card-image").value = "";
+
+    await carregarCardsAdmin();
+    await carregarCardsLoja();
+  });
+}
