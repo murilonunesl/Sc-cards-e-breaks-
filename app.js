@@ -693,8 +693,8 @@ let cardEmEdicao = null;
 const editarCardOriginal = editarCard;
 
 editarCard = async function(id) {
-  await editarCardOriginal(id);
   cardEmEdicao = id;
+  await editarCardOriginal(id);
 };
 
 // SUBSTITUI O COMPORTAMENTO DO BOTÃO SALVAR
