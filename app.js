@@ -841,3 +841,70 @@ if (buscaCards) {
   });
 }
 
+/* FILTROS DA LOJA DE CARDS */
+
+let esporteSelecionado = "todos";
+let cardsDaLoja = [];
+
+function aplicarFiltrosCards() {
+  const termo = document.getElementById("cards-search")
+    ?.value.toLocaleLowerCase("pt-BR").trim() || "";
+
+  document.querySelectorAll("#cards .store-card")
+    .forEach((elemento, indice) => {
+      const card = cardsDaLoja[indice];
+      if (!card) return;
+
+      const esporte = card.sport || "outros";
+      const correspondeEsporte =
+        esporteSelecionado === "todos" ||
+        esporte === esporteSelecionado;
+
+      const correspondeBusca =
+        `${card.title} ${card.description || ""}`
+          .toLocaleLowerCase("pt-BR")
+          .includes(termo);
+
+      elemento.style.display =
+        correspondeEsporte && correspondeBusca ? "" : "none";
+    });
+}
+
+document.querySelectorAll(".cards-filters button")
+  .forEach(botao => {
+    botao.addEventListener("click", () => {
+      esporteSelecionado = botao.dataset.filter;
+
+      document.querySelectorAll(".cards-filters button")
+        .forEach(b => b.classList.remove("active"));
+
+      botao.classList.add("active");
+      aplicarFiltrosCards();
+    });
+  });
+
+document.getElementById("cards-search")
+  ?.addEventListener("input", aplicarFiltrosCards);
+
+const carregarCardsLojaOriginal = carregarCardsLoja;
+
+carregarCardsLoja = async function() {
+  await carregarCardsLojaOriginal();
+
+  const { data, error } = await cliente
+    .from("cards")
+    .select("id,title,description,sport")
+    .eq("status", "published")
+    .order("created_at", { ascending: false });
+
+  if (error) {
+    console.error("Erro nos filtros:", error);
+    return;
+  }
+
+  cardsDaLoja = data || [];
+  aplicarFiltrosCards();
+};
+
+carregarCardsLoja();
+
