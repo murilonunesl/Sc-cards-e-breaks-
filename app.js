@@ -513,3 +513,40 @@ if (botaoNovoCard && formularioCard && botaoCancelarCard) {
     botaoNovoCard.hidden = false;
   });
 }
+// SALVAR CARD NO SUPABASE
+document.getElementById("admin-save-card")
+  ?.addEventListener("click", async () => {
+    const titulo = document.getElementById("card-title").value.trim();
+    const descricao = document.getElementById("card-description").value.trim();
+    const preco = document.getElementById("card-price").value;
+    const imagem = document.getElementById("card-image").value.trim();
+    const status = document.getElementById("card-status").value;
+    const mensagem = document.getElementById("admin-card-message");
+
+    if (!titulo || preco === "") {
+      mensagem.textContent = "Preencha o nome e o preço do card.";
+      return;
+    }
+
+    mensagem.textContent = "Salvando card...";
+
+    const { error } = await cliente.from("cards").insert({
+      title: titulo,
+      description: descricao,
+      price: Number(preco),
+      image_url: imagem || null,
+      status: status
+    });
+
+    if (error) {
+      mensagem.textContent = "Erro ao salvar: " + error.message;
+      return;
+    }
+
+    mensagem.textContent = "Card salvo com sucesso!";
+
+    document.getElementById("card-title").value = "";
+    document.getElementById("card-description").value = "";
+    document.getElementById("card-price").value = "";
+    document.getElementById("card-image").value = "";
+  });
