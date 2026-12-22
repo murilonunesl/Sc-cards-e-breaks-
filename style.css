@@ -1222,4 +1222,112 @@ footer small {
 #admin-card-form:not([hidden]) {
   display: block !important;
 }
+/* PAINEL DE CARDS - VISUAL PREMIUM */
 
+#admin-cards-view {
+  width: 100%;
+}
+
+#admin-new-card,
+#admin-save-card {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: #d6ad57;
+  color: #101010;
+  border: 1px solid #d6ad57;
+  border-radius: 12px;
+  padding: 15px 22px;
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: 1px;
+  cursor: pointer;
+  max-width: 100%;
+}
+
+#admin-cancel-card {
+  background: transparent;
+  color: #d6ad57;
+  border: 1px solid #6b542d;
+  border-radius: 12px;
+  padding: 15px 22px;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+#admin-card-form {
+  margin-top: 25px;
+  padding: 22px;
+  background: #111;
+  border: 1px solid #3c3020;
+  border-radius: 16px;
+}
+
+#admin-card-form[hidden] {
+  display: none !important;
+}
+
+#admin-card-form h3 {
+  color: #d6ad57;
+  margin: 0 0 24px;
+}
+
+#admin-card-form label {
+  display: block;
+  margin: 18px 0 9px;
+  color: #d9d0c0;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+#admin-card-form input,
+#admin-card-form textarea,
+#admin-card-form select {
+  display: block;
+  width: 100%;
+  box-sizing: border-box;
+  background: #090909;
+  color: #f5f1e9;
+  border: 1px solid #59452b;
+  border-radius: 10px;
+  padding: 14px;
+  font-family: inherit;
+  font-size: 15px;
+  margin-bottom: 12px;
+}
+
+#admin-card-form textarea {
+  min-height: 110px;
+  resize: vertical;
+}
+
+#admin-card-form input:focus,
+#admin-card-form textarea:focus,
+#admin-card-form select:focus {
+  outline: 2px solid #d6ad57;
+  outline-offset: 1px;
+}
+
+#admin-save-card,
+#admin-cancel-card {
+  margin-top: 14px;
+  margin-right: 8px;
+}
+
+@media (max-width: 600px) {
+  #admin-card-form {
+    padding: 16px;
+  }
+
+  #admin-new-card {
+    width: 100%;
+    font-size: 12px;
+  }
+
+  #admin-save-card,
+  #admin-cancel-card {
+    width: 100%;
+    margin-right: 0;
+  }
+}
