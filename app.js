@@ -494,6 +494,7 @@ document.getElementById("admin-logout")
     adminPanel.hidden = true;
     authPanel.hidden = true;
   });
+
 // FORMULÁRIO DE CADASTRO DE CARDS
 const botaoNovoCard = document.getElementById("admin-new-card");
 const formularioCard = document.getElementById("admin-card-form");
@@ -512,7 +513,3 @@ if (botaoNovoCard && formularioCard && botaoCancelarCard) {
     botaoNovoCard.hidden = false;
   });
 }
-document.getElementById("admin-new-card").onclick = function () {
-  document.getElementById("admin-card-form").style.display = "block";
-  document.getElementById("admin-new-card").style.display = "none";
-};
