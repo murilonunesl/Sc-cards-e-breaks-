@@ -589,6 +589,12 @@ async function carregarCardsLoja() {
             <h3>${escapar(card.title)}</h3>
             <p>${escapar(card.description || "")}</p>
             <strong>R$ ${formatarPreco(card.price)}</strong>
+            <button
+  type="button"
+  class="add-to-cart"
+  data-id="${escapar(card.id)}">
+  🛒 ADICIONAR AO CARRINHO
+</button>
           </div>
         </article>
       `).join("")}
