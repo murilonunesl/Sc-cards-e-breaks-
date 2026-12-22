@@ -496,18 +496,19 @@ document.getElementById("admin-logout")
   });
 // FORMULÁRIO DE CADASTRO DE CARDS
 const botaoNovoCard = document.getElementById("admin-new-card");
-formularioCard.removeAttribute("hidden");
-formularioCard.style.setProperty("display", "block", "important");
+const formularioCard = document.getElementById("admin-card-form");
 const botaoCancelarCard = document.getElementById("admin-cancel-card");
 
 if (botaoNovoCard && formularioCard && botaoCancelarCard) {
   botaoNovoCard.addEventListener("click", () => {
-    formularioCard.style.display = "block";
+    formularioCard.removeAttribute("hidden");
+    formularioCard.style.setProperty("display", "block", "important");
     botaoNovoCard.hidden = true;
   });
 
   botaoCancelarCard.addEventListener("click", () => {
-    formularioCard.hidden = true;
+    formularioCard.setAttribute("hidden", "");
+    formularioCard.style.removeProperty("display");
     botaoNovoCard.hidden = false;
   });
 }
