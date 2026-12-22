@@ -374,47 +374,8 @@ document.querySelectorAll(".admin-tab").forEach(botao => {
     if (view) view.hidden = false;
   });
 });
+Gerenciar números
+Escolha um break para administrar suas reservas.
 
-// CARREGAR BREAKS NO PAINEL
-async function carregarPainelAdmin() {
-  const { data, error } = await cliente
-    .from("breaks")
-    .select("id,title,status")
-    .order("created_at", { ascending: false });
 
-  const listaAdmin = document.getElementById("admin-breaks-list");
-  const seletor = document.getElementById("admin-break-select");
-
-  if (error) {
-    listaAdmin.textContent = "Erro: " + error.message;
-    return;
-  }
-
-  seletor.innerHTML = '<option value="">Selecione um break</option>';
-
-  (data || []).forEach(item => {
-    const opcao = document.createElement("option");
-    opcao.value = item.id;
-    opcao.textContent = item.title;
-    seletor.appendChild(opcao);
-  });
-
-  listaAdmin.innerHTML = (data || []).map(item => `
-    <div class="admin-break-item">
-      <strong>${escapar(item.title)}</strong>
-      <span>${escapar(item.status)}</span>
-    </div>
-  `).join("") || "Nenhum break cadastrado.";
-}
-
-// SAIR DO PAINEL
-document.getElementById("admin-logout")
-  .addEventListener("click", async () => {
-    await cliente.auth.signOut();
-    adminPanel.hidden = true;
-    authPanel.hidden = true;
-  });
-
-// INICIAR SITE
-carregarBreaks();
-
+Selecione um break para visualizar os números.
