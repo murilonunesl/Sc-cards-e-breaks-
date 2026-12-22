@@ -120,9 +120,51 @@
   </div>
 
   <div id="admin-cards-view" class="admin-view" hidden>
-    <h3>Gerenciar cards</h3>
-    <p>Área de cadastro e edição dos cards à venda.</p>
+  <h3>Gerenciar cards</h3>
+  <p>Cadastre e organize os cards disponíveis na sua loja.</p>
+
+  <button id="admin-new-card" type="button">
+    + CADASTRAR NOVO CARD
+  </button>
+
+  <div id="admin-card-form" hidden>
+    <h3>Novo card</h3>
+
+    <label for="card-title">Nome do card</label>
+    <input id="card-title" type="text"
+      placeholder="Ex.: Neymar Topps Chrome">
+
+    <label for="card-description">Descrição</label>
+    <textarea id="card-description" rows="4"
+      placeholder="Jogador, coleção, ano e detalhes"></textarea>
+
+    <label for="card-price">Preço (R$)</label>
+    <input id="card-price" type="number"
+      min="0" step="0.01" placeholder="0,00">
+
+    <label for="card-image">Link da foto</label>
+    <input id="card-image" type="url"
+      placeholder="https://...">
+
+    <label for="card-status">Disponibilidade</label>
+    <select id="card-status">
+      <option value="published">Disponível para venda</option>
+      <option value="draft">Rascunho</option>
+    </select>
+
+    <button id="admin-save-card" type="button">
+      SALVAR CARD
+    </button>
+
+    <button id="admin-cancel-card" type="button">
+      CANCELAR
+    </button>
+
+    <p id="admin-card-message"></p>
   </div>
+
+  <div id="admin-cards-list"></div>
+</div>
 
 </section>
 
