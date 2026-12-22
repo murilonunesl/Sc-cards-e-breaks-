@@ -1858,3 +1858,49 @@ footer small {
   }
 }
 
+/* PESQUISA E FILTROS DOS CARDS */
+
+.cards-shop-tools {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  margin: 28px 0 34px;
+}
+
+#cards-search {
+  width: 100%;
+  padding: 16px 20px;
+  background: #171717;
+  border: 1px solid #4b3b23;
+  border-radius: 12px;
+  color: #fff;
+  font-size: 15px;
+  outline: none;
+}
+
+#cards-search:focus {
+  border-color: #d6ad57;
+}
+
+.cards-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.cards-filters button {
+  padding: 12px 18px;
+  background: #171717;
+  color: #d6ad57;
+  border: 1px solid #4b3b23;
+  border-radius: 10px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.cards-filters button.active {
+  background: #d6ad57;
+  color: #090909;
+  border-color: #d6ad57;
+}
+
