@@ -1215,4 +1215,11 @@ footer small {
     grid-template-columns: repeat(3, 1fr);
   }
 }
+#admin-card-form[hidden] {
+  display: none;
+}
+
+#admin-card-form:not([hidden]) {
+  display: block !important;
+}
 
