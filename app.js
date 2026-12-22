@@ -908,51 +908,59 @@ carregarCardsLoja = async function() {
 
 carregarCardsLoja();
 
-/* MENSAGEM QUANDO NÃO HÁ CARDS */
+/* MENSAGEM DE CATEGORIA VAZIA */
 
 (() => {
-  const aplicarFiltrosOriginal = aplicarFiltrosCards;
+  const filtroOriginal = aplicarFiltrosCards;
 
   aplicarFiltrosCards = function() {
-    aplicarFiltrosOriginal();
+    filtroOriginal();
 
-    const cards = document.querySelectorAll("#cards .store-card");
-    const existemVisiveis = [...cards].some(
+    const cards = [...document.querySelectorAll(
+      "#cards .store-card"
+    )];
+
+    const temCard = cards.some(
       card => card.style.display !== "none"
     );
 
-    let mensagem = document.getElementById("cards-empty-message");
+    let aviso = document.getElementById("cards-empty-message");
 
-    if (!mensagem) {
-      mensagem = document.createElement("div");
-      mensagem.id = "cards-empty-message";
-      mensagem.style.cssText = `
+    if (!aviso) {
+      aviso = document.createElement("div");
+      aviso.id = "cards-empty-message";
+
+      aviso.style.cssText = `
+        width: 100%;
         text-align: center;
         padding: 45px 20px;
         color: #aaa49a;
         font-size: 16px;
         line-height: 1.8;
       `;
-      mensagem.innerHTML = `
-        <div style="font-size:36px;margin-bottom:12px">🔎</div>
-        <strong style="color:#d6ad57;font-size:20px">
+
+      aviso.innerHTML = `
+        <div style="font-size:36px">🔎</div>
+        <h3 style="color:#d6ad57">
           Nenhum card encontrado
-        </strong>
-        <p>Tente outra categoria ou veja todos os cards disponíveis.</p>
+        </h3>
+        <p>
+          Tente outra categoria ou veja todos
+          os cards disponíveis.
+        </p>
       `;
 
-      const ultimoCard = document.querySelector("#cards .store-card");
-      const lista = ultimoCard?.parentElement;
+      const lista = document.querySelector(
+        "#cards .store-card"
+      )?.parentElement;
 
-      if (lista) lista.after(mensagem);
+      if (lista) lista.appendChild(aviso);
     }
 
-    if (mensagem) {
-      mensagem.style.display =
-        cards.length > 0 && !existemVisiveis ? "block" : "none";
+    if (aviso) {
+      aviso.style.display = temCard ? "none" : "block";
     }
   };
 
   aplicarFiltrosCards();
 })();
-
