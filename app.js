@@ -494,8 +494,6 @@ document.getElementById("admin-logout")
     adminPanel.hidden = true;
     authPanel.hidden = true;
   });
-const
-  
 
 // FORMULÁRIO DE CADASTRO DE CARDS
 const botaoNovoCard = document.getElementById("admin-new-card");
