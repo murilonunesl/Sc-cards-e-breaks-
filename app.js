@@ -496,7 +496,8 @@ document.getElementById("admin-logout")
   });
 // FORMULÁRIO DE CADASTRO DE CARDS
 const botaoNovoCard = document.getElementById("admin-new-card");
-const formularioCard = document.getElementById("admin-card-form");
+formularioCard.removeAttribute("hidden");
+formularioCard.style.setProperty("display", "block", "important");
 const botaoCancelarCard = document.getElementById("admin-cancel-card");
 
 if (botaoNovoCard && formularioCard && botaoCancelarCard) {
