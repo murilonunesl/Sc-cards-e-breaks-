@@ -753,3 +753,26 @@ if (botaoSalvarEdicao) {
     await carregarCardsLoja();
   });
 }
+
+/* ===== BUSCA DE CARDS ===== */
+
+const buscaCards = document.getElementById("cards-search");
+
+if (buscaCards) {
+  buscaCards.addEventListener("input", () => {
+    const termo = buscaCards.value
+      .toLocaleLowerCase("pt-BR")
+      .trim();
+
+    const cards = document.querySelectorAll(
+      "#cards .store-card"
+    );
+
+    cards.forEach(card => {
+      const texto = card.textContent.toLocaleLowerCase("pt-BR");
+
+      card.hidden = !texto.includes(termo);
+    });
+  });
+}
+
