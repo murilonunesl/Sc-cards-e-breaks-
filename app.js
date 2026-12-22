@@ -494,6 +494,502 @@ document.getElementById("admin-logout")
     adminPanel.hidden = true;
     authPanel.hidden = true;
   });
+const SUPABASE_URL = "https://euvqbyiyagiztzzvgnji.supabase.co";
+const SUPABASE_KEY = "sb_publishable_NjLaUtW2_tKW1ho7m-yRcg_Dn93kKVk";
+
+const lista = document.getElementById("breaks-list");
+const detalhe = document.getElementById("break-detail");
+const conteudo = document.getElementById("break-detail-content");
+
+if (!window.supabase) {
+  lista.textContent = "Erro: biblioteca do Supabase não carregou.";
+  throw new Error("Supabase não encontrado.");
+}
+
+const cliente = window.supabase.createClient(
+  SUPABASE_URL,
+  SUPABASE_KEY
+);
+
+const poteA = [
+  "Real Madrid", "Barcelona", "PSG", "Chelsea", "Arsenal",
+  "Liverpool", "Bayern de Munique", "Manchester City",
+  "Manchester United", "Inter de Milão", "Juventus",
+  "Atlético de Madrid", "Borussia Dortmund", "AC Milan",
+  "Bayer Leverkusen"
+];
+
+const poteB = [
+  "Napoli", "AS Monaco", "Galatasaray", "Crystal Palace",
+  "SC Braga", "Shakhtar Donetsk", "VfB Stuttgart",
+  "RC Strasbourg", "FC Salzburg", "Club Brugge",
+  "Dinamo Zagreb", "FC Copenhagen", "Estrela Vermelha",
+  "Shamrock Rovers", "FC Kairat Almaty"
+];
+
+function escapar(texto) {
+  return String(texto ?? "").replace(/[&<>"']/g, caractere => ({
+    "&": "&amp;",
+    "<": "&lt;",
+    ">": "&gt;",
+    '"': "&quot;",
+    "'": "&#39;"
+  })[caractere]);
+}
+
+function formatarPreco(valor) {
+  return Number(valor || 0).toFixed(2).replace(".", ",");
+}
+
+// FECHAR A TELA DO BREAK
+function fecharBreak(destino = "breaks") {
+  detalhe.hidden = true;
+  lista.hidden = false;
+  document.body.classList.remove("break-open");
+
+  if (destino === "inicio") {
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  } else {
+    lista.scrollIntoView({ behavior: "smooth", block: "start" });
+  }
+}
+
+// CARREGAR BREAKS
+async function carregarBreaks() {
+  lista.textContent = "Carregando breaks...";
+
+  try {
+    const { data, error } = await cliente
+      .from("breaks")
+      .select("*")
+      .eq("status", "open");
+
+    if (error) throw error;
+
+    if (!data || data.length === 0) {
+      lista.textContent = "Nenhum break aberto no momento.";
+      return;
+    }
+
+    lista.innerHTML = data.map(item => `
+      <article class="break-card">
+        ${item.image_url
+          ? `<img src="${escapar(item.image_url)}"
+              class="break-cover" alt="Caixas do break">`
+          : `<div class="image-placeholder">Imagem em breve</div>`
+        }
+
+        <h3>${escapar(item.title)}</h3>
+
+        <strong>R$ ${formatarPreco(item.price)}</strong>
+
+        <p>${item.total_spots} números disponíveis</p>
+
+        <button class="open-break" data-id="${escapar(item.id)}" type="button">
+          VER BREAK
+        </button>
+      </article>
+    `).join("");
+
+    lista.querySelectorAll(".open-break").forEach(botao => {
+      botao.addEventListener("click", () => {
+        abrirBreak(botao.dataset.id, data);
+      });
+    });
+
+  } catch (erro) {
+    lista.textContent = "Erro ao carregar: " + erro.message;
+    console.error("Erro nos breaks:", erro);
+  }
+}
+
+// ABRIR DETALHES DO BREAK
+async function abrirBreak(id, breaks) {
+  const item = breaks.find(b => String(b.id) === String(id));
+  if (!item) return;
+
+  lista.hidden = true;
+  detalhe.hidden = false;
+  document.body.classList.add("break-open");
+
+  detalhe.scrollTop = 0;
+
+  const imagem = item.image_url
+    ? `<img src="${escapar(item.image_url)}"
+        alt="Caixas do break" class="break-product-image">`
+    : `<div class="image-placeholder">Imagem das caixas em breve</div>`;
+
+  conteudo.innerHTML = `
+    <div class="break-top">
+      <div class="break-navigation">
+        <button id="go-home" type="button">← INÍCIO</button>
+        <button id="back-to-breaks" type="button">← VOLTAR AOS BREAKS</button>
+      </div>
+    </div>
+
+    <div class="break-product-section">
+      ${imagem}
+
+      <div class="break-info">
+        <span class="eyebrow">SC CARDS & BREAKS</span>
+        <h2>${escapar(item.title)}</h2>
+        <p>${escapar(item.description)}</p>
+
+        <div class="break-price">
+          R$ ${formatarPreco(item.price)}
+        </div>
+
+        <p>${item.total_spots} números disponíveis</p>
+
+        <a class="outline-button"
+           href="${escapar(item.checklist_url || "#")}"
+           target="_blank" rel="noopener">
+          VER CHECKLIST
+        </a>
+      </div>
+    </div>
+
+    <section class="break-how">
+      <span class="eyebrow">ENTENDA O PROCESSO</span>
+      <h3>Como funciona o break?</h3>
+      <p>
+        Cada número recebe dois times sorteados:
+        um do Pote A e outro do Pote B.
+        Assim, você participa com duas equipes!
+      </p>
+    </section>
+
+    <div class="pots-container">
+      <section class="pot-card">
+        <span class="eyebrow">PRIMEIRO SORTEIO</span>
+        <h3>POTE A</h3>
+        <ul>
+          ${poteA.map(t => `<li>${escapar(t)}</li>`).join("")}
+        </ul>
+      </section>
+
+      <section class="pot-card">
+        <span class="eyebrow">SEGUNDO SORTEIO</span>
+        <h3>POTE B</h3>
+        <ul>
+          ${poteB.map(t => `<li>${escapar(t)}</li>`).join("")}
+        </ul>
+      </section>
+    </div>
+
+    <section class="spots-section">
+      <span class="eyebrow">GARANTA SUA PARTICIPAÇÃO</span>
+      <h3>Escolha seu número</h3>
+
+      <div class="spots-legend">
+        <span>🟢 Livre</span>
+        <span>🟡 Reservado</span>
+        <span>⚫ Pago</span>
+      </div>
+
+      <div id="spots-grid">Carregando números...</div>
+    </section>
+
+    <section class="related-section">
+      <span class="eyebrow">CONTINUE EXPLORANDO</span>
+      <h3>Você também pode gostar</h3>
+      <div id="related-products">Carregando produtos...</div>
+    </section>
+  `;
+
+  document.getElementById("go-home")
+    .addEventListener("click", () => fecharBreak("inicio"));
+
+  document.getElementById("back-to-breaks")
+    .addEventListener("click", () => fecharBreak("breaks"));
+
+  const { data: spots, error } = await cliente
+    .from("break_spots")
+    .select("*")
+    .eq("break_id", id)
+    .order("spot_number");
+
+  const grade = document.getElementById("spots-grid");
+
+  if (error) {
+    grade.textContent = "Não foi possível carregar os números.";
+  } else {
+    grade.innerHTML = (spots || []).map(vaga => {
+      const status = vaga.status === "paid"
+        ? "Pago"
+        : vaga.status === "reserved"
+          ? "Reservado"
+          : "Livre";
+
+      const classe = vaga.status === "paid"
+        ? "paid"
+        : vaga.status === "reserved"
+          ? "reserved"
+          : "free";
+
+      return `
+        <div class="spot-item ${classe}">
+          <strong>${escapar(vaga.spot_number)}</strong>
+          <span>${status}</span>
+        </div>
+      `;
+    }).join("");
+  }
+
+  carregarProdutosSemelhantes(id);
+}
+
+// PRODUTOS SEMELHANTES
+async function carregarProdutosSemelhantes(idAtual) {
+  const area = document.getElementById("related-products");
+
+  try {
+    const { data: breaks, error: erroBreaks } = await cliente
+      .from("breaks")
+      .select("id,title,price")
+      .eq("status", "open")
+      .neq("id", idAtual);
+
+    if (erroBreaks) throw erroBreaks;
+
+    const { data: cards, error: erroCards } = await cliente
+      .from("cards")
+      .select("title,price")
+      .eq("status", "published");
+
+    if (erroCards) throw erroCards;
+
+    const produtos = [
+      ...(breaks || []).map(p => ({ ...p, tipo: "Break" })),
+      ...(cards || []).map(p => ({ ...p, tipo: "Card" }))
+    ];
+
+    area.innerHTML = produtos.length
+      ? produtos.map(p => `
+          <div class="related-item">
+            <strong>${escapar(p.title)}</strong>
+            <p>${p.tipo} • R$ ${formatarPreco(p.price)}</p>
+          </div>
+        `).join("")
+      : "<p>Em breve teremos novos cards e breaks!</p>";
+
+  } catch (erro) {
+    area.textContent = "Não foi possível carregar os produtos.";
+    console.error("Erro nos produtos:", erro);
+  }
+}
+
+// LOGIN E ADMINISTRAÇÃO
+const authPanel = document.getElementById("auth-panel");
+const adminPanel = document.getElementById("admin-panel");
+const loginButton = document.getElementById("loginButton");
+const authMessage = document.getElementById("auth-message");
+
+let adminSelectedSpot = null;
+
+loginButton.addEventListener("click", () => {
+  authPanel.hidden = !authPanel.hidden;
+});
+
+document.getElementById("auth-close").addEventListener("click", () => {
+  authPanel.hidden = true;
+});
+
+async function entrarNaConta() {
+  const email = document.getElementById("auth-email").value.trim();
+  const password = document.getElementById("auth-password").value;
+
+  authMessage.textContent = "Verificando acesso...";
+
+  const { error } = await cliente.auth.signInWithPassword({
+    email,
+    password
+  });
+
+  if (error) {
+    authMessage.textContent = "Erro: " + error.message;
+    return;
+  }
+
+  const { data: admin, error: adminError } =
+    await cliente.rpc("is_admin");
+
+  if (adminError) {
+    authMessage.textContent = "Erro ao verificar administrador.";
+    return;
+  }
+
+  authPanel.hidden = true;
+
+  if (admin === true) {
+    adminPanel.hidden = false;
+    await carregarPainelAdmin();
+  } else {
+    authMessage.textContent =
+      "Login realizado! Área de cliente em construção.";
+  }
+}
+
+document.getElementById("login-submit")
+  .addEventListener("click", entrarNaConta);
+
+document.getElementById("register-submit")
+  .addEventListener("click", async () => {
+    const email = document.getElementById("auth-email").value.trim();
+    const password = document.getElementById("auth-password").value;
+
+    authMessage.textContent = "Criando conta...";
+
+    const { error } = await cliente.auth.signUp({
+      email,
+      password
+    });
+
+    authMessage.textContent = error
+      ? "Erro: " + error.message
+      : "Cadastro enviado! Confira seu e-mail.";
+  });
+
+// ABAS DO PAINEL
+document.querySelectorAll(".admin-tab").forEach(botao => {
+  botao.addEventListener("click", () => {
+    document.querySelectorAll(".admin-tab").forEach(b => {
+      b.classList.remove("active");
+    });
+
+    document.querySelectorAll(".admin-view").forEach(view => {
+      view.hidden = true;
+    });
+
+    botao.classList.add("active");
+
+    const view = document.getElementById(
+      "admin-" + botao.dataset.view + "-view"
+    );
+
+    if (view) view.hidden = false;
+  });
+});
+
+// CARREGAR BREAKS NO PAINEL
+async function carregarPainelAdmin() {
+  const { data, error } = await cliente
+    .from("breaks")
+    .select("id,title,status")
+    .order("created_at", { ascending: false });
+
+  const listaAdmin = document.getElementById("admin-breaks-list");
+  const seletor = document.getElementById("admin-break-select");
+
+  if (error) {
+    listaAdmin.textContent = "Erro: " + error.message;
+    return;
+  }
+
+  seletor.innerHTML = '<option value="">Selecione um break</option>';
+
+  (data || []).forEach(item => {
+    const opcao = document.createElement("option");
+    opcao.value = item.id;
+    opcao.textContent = item.title;
+    seletor.appendChild(opcao);
+  });
+
+  listaAdmin.innerHTML = (data || []).map(item => `
+    <div class="admin-break-item">
+      <strong>${escapar(item.title)}</strong>
+      <span>${escapar(item.status)}</span>
+    </div>
+  `).join("");
+}
+
+// CARREGAR NÚMEROS
+async function carregarNumerosAdmin() {
+  const seletor = document.getElementById("admin-break-select");
+  const grade = document.getElementById("admin-spots-grid");
+
+  if (!seletor || !grade) return;
+
+  const breakId = seletor.value;
+
+  if (!breakId) {
+    grade.textContent = "Selecione um break.";
+    return;
+  }
+
+  grade.textContent = "Carregando números...";
+
+  const { data, error } = await cliente
+    .from("break_spots")
+    .select("id,spot_number,status")
+    .eq("break_id", breakId)
+    .order("spot_number");
+
+  if (error) {
+    grade.textContent = "Erro: " + error.message;
+    return;
+  }
+
+  grade.innerHTML = "";
+
+  (data || []).forEach(spot => {
+    const botao = document.createElement("button");
+
+    botao.type = "button";
+    botao.className = "admin-spot " + spot.status;
+
+    const status = spot.status === "paid"
+      ? "PAGO"
+      : spot.status === "reserved"
+      ? "RESERVADO"
+      : "LIVRE";
+
+    botao.innerHTML = `
+      <strong>${escapar(spot.spot_number)}</strong>
+      <small>${status}</small>
+    `;
+
+    botao.addEventListener("click", () => {
+      adminSelectedSpot = spot;
+
+      const editor = document.getElementById(
+        "admin-reservation-editor"
+      );
+
+      const titulo = document.getElementById(
+        "admin-selected-spot"
+      );
+
+      const nome = document.getElementById(
+        "admin-reserved-name"
+      );
+
+      if (titulo) {
+        titulo.textContent = "Número " + spot.spot_number;
+      }
+
+      if (nome) nome.value = "";
+      if (editor) editor.hidden = false;
+    });
+
+    grade.appendChild(botao);
+  });
+}
+
+// INICIAR SITE
+carregarBreaks();
+
+// ATIVAR SELETOR
+document.getElementById("admin-break-select")
+  ?.addEventListener("change", carregarNumerosAdmin);
+
+// SAIR DO PAINEL
+document.getElementById("admin-logout")
+  ?.addEventListener("click", async () => {
+    await cliente.auth.signOut();
+    adminPanel.hidden = true;
+    authPanel.hidden = true;
+  });
 
 // FORMULÁRIO DE CADASTRO DE CARDS
 const botaoNovoCard = document.getElementById("admin-new-card");
