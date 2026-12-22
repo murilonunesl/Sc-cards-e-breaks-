@@ -1597,3 +1597,78 @@ footer small {
   }
 }
 
+/* CORREÇÃO VISUAL DOS CARDS — SC CARDS & BREAKS */
+
+#admin-cards-list .admin-break-item {
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: stretch !important;
+  gap: 12px !important;
+  padding: 20px !important;
+  background: #181715 !important;
+  border: 1px solid #5c4929 !important;
+  border-radius: 16px !important;
+}
+
+#admin-cards-list .admin-break-item > strong {
+  display: block !important;
+  color: #fff !important;
+  font-size: 22px !important;
+}
+
+#admin-cards-list .admin-break-item > p {
+  color: #d3ad62 !important;
+  font-size: 21px !important;
+  font-weight: 800 !important;
+  margin: 0 !important;
+}
+
+#admin-cards-list .admin-break-item > span {
+  align-self: flex-start !important;
+  color: #d3ad62 !important;
+  background: #292316 !important;
+  padding: 7px 12px !important;
+  border-radius: 20px !important;
+}
+
+#admin-cards-list .admin-break-item > div {
+  display: grid !important;
+  grid-template-columns: 1fr 1fr !important;
+  gap: 10px !important;
+  width: 100% !important;
+  margin-top: 10px !important;
+  padding-top: 14px !important;
+  border-top: 1px solid #403421 !important;
+}
+
+#admin-cards-list .admin-break-item button {
+  display: block !important;
+  width: 100% !important;
+  min-height: 48px !important;
+  margin: 0 !important;
+  padding: 12px 8px !important;
+  border-radius: 10px !important;
+  font-size: 13px !important;
+  font-weight: 800 !important;
+  cursor: pointer !important;
+}
+
+#admin-cards-list .admin-break-item button:nth-child(1) {
+  background: #d3ad62 !important;
+  color: #111 !important;
+  border: 1px solid #d3ad62 !important;
+}
+
+#admin-cards-list .admin-break-item button:nth-child(2) {
+  background: #181715 !important;
+  color: #d3ad62 !important;
+  border: 1px solid #d3ad62 !important;
+}
+
+#admin-cards-list .admin-break-item button:nth-child(3) {
+  grid-column: 1 / -1 !important;
+  background: transparent !important;
+  color: #d48c8c !important;
+  border: 1px solid #684040 !important;
+}
+
