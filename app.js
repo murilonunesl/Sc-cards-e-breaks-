@@ -717,13 +717,27 @@ if (botaoSalvarEdicao) {
       return;
     }
 
-    const dados = {
-      title: titulo,
-      description: descricao,
-      price: Number(preco),
-      image_url: imagem || null,
-      status
-    };
+  
+const dados = {
+  title: titulo,
+  description: descricao,
+  price: Number(preco),
+  image_url: imagem || null,
+  status,
+
+  sport: document.getElementById("card-sport").value,
+
+  card_types: Array.from(
+    document.querySelectorAll(
+      'input[name="card-type"]:checked'
+    )
+  ).map(opcao => opcao.value),
+
+  serial_number: document
+    .getElementById("card-serial-number")
+    .value.trim() || null
+};
+
 
     mensagem.textContent = "Salvando...";
 
