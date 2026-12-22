@@ -550,3 +550,50 @@ document.getElementById("admin-save-card")
     document.getElementById("card-price").value = "";
     document.getElementById("card-image").value = "";
   });
+// MOSTRAR CARDS NA LOJA
+async function carregarCardsLoja() {
+  const secao = document.getElementById("cards");
+  if (!secao) return;
+
+  const area = secao.querySelector(".empty-state");
+  if (!area) return;
+
+  const { data, error } = await cliente
+    .from("cards")
+    .select("id,title,description,price,image_url")
+    .eq("status", "published")
+    .order("created_at", { ascending: false });
+
+  if (error) {
+    area.textContent = "Não foi possível carregar os cards.";
+    console.error(error);
+    return;
+  }
+
+  if (!data || data.length === 0) {
+    area.innerHTML = "<p>Em breve teremos cards disponíveis.</p>";
+    return;
+  }
+
+  area.innerHTML = `
+    <div class="cards-store-grid">
+      ${data.map(card => `
+        <article class="store-card">
+          ${card.image_url
+            ? `<img src="${escapar(card.image_url)}"
+                alt="${escapar(card.title)}"
+                loading="lazy">`
+            : `<div class="store-card-placeholder">SC CARDS</div>`}
+
+          <div class="store-card-info">
+            <h3>${escapar(card.title)}</h3>
+            <p>${escapar(card.description || "")}</p>
+            <strong>R$ ${formatarPreco(card.price)}</strong>
+          </div>
+        </article>
+      `).join("")}
+    </div>
+  `;
+}
+
+carregarCardsLoja();
