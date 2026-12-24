@@ -69,10 +69,15 @@ async function carregarBreaks() {
   lista.textContent = "Carregando breaks...";
 
   try {
-    const { data, error } = await cliente
-      .from("breaks")
-      .select("*")
-      .eq("status", "open");
+    // Evita deixar a página presa em "Carregando breaks..."
+    // quando a conexão com o Supabase não responde.
+    const { data, error } = await Promise.race([
+      cliente.from("breaks").select("*").eq("status", "open"),
+      new Promise((_, reject) => setTimeout(
+        () => reject(new Error("Tempo de conexão esgotado. Tente novamente.")),
+        12000
+      ))
+    ]);
 
     if (error) throw error;
 
@@ -110,7 +115,14 @@ async function carregarBreaks() {
     });
 
   } catch (erro) {
-    lista.textContent = "Erro ao carregar: " + erro.message;
+    lista.innerHTML = `
+      <p>Não foi possível carregar os breaks: ${escapar(erro.message)}</p>
+      <button type="button" class="gold-button" id="sc-retry-breaks">
+        TENTAR NOVAMENTE
+      </button>
+    `;
+    document.getElementById("sc-retry-breaks")
+      ?.addEventListener("click", carregarBreaks);
     console.error("Erro nos breaks:", erro);
   }
 }
@@ -1296,6 +1308,25 @@ async function adicionarVagaAoCarrinho(vaga) {
     });
 
     atualizarCarrinho();
+
+    // Atualiza imediatamente o número na tela do break.
+    // O Supabase continua sendo a fonte oficial do status.
+    const botaoVaga = [...document.querySelectorAll("#spots-grid .spot-item")]
+      .find(botao => String(botao.dataset.spotId) === String(vaga.id));
+    if (botaoVaga) {
+      botaoVaga.classList.remove("free");
+      botaoVaga.classList.add("reserved");
+      botaoVaga.disabled = true;
+      const statusVaga = botaoVaga.querySelector("small");
+      if (statusVaga) statusVaga.textContent = "RESERVADO";
+      const disponibilidade = document.getElementById("sc-break-availability");
+      if (disponibilidade) {
+        const total = document.querySelectorAll("#spots-grid .spot-item").length;
+        const livres = document.querySelectorAll("#spots-grid .spot-item.free").length;
+        disponibilidade.textContent = `${livres} de ${total} vagas disponíveis`;
+      }
+    }
+
     abrirCarrinho();
     return true;
   } catch (erro) {
