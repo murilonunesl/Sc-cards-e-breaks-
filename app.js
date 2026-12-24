@@ -3617,3 +3617,106 @@ async function abrirBreak(id, breaks = []) {
 
   atualizarTelaBreak();
 })();
+
+/* SC CARDS — BREAKS E CARDS RELACIONADOS */
+
+carregarProdutosSemelhantes = async function(breakAtualId) {
+  const area = document.getElementById("similar-products");
+  if (!area) return;
+
+  area.innerHTML = "<p>Carregando produtos relacionados...</p>";
+
+  const [resultadoBreaks, resultadoCards] = await Promise.all([
+    cliente.from("breaks")
+      .select("id,title,image_url,price")
+      .eq("status", "open")
+      .neq("id", breakAtualId)
+      .limit(4),
+
+    cliente.from("cards")
+      .select("id,title,image_url,price")
+      .eq("status", "published")
+      .limit(4)
+  ]);
+
+  const breaks = resultadoBreaks.data || [];
+  const cards = resultadoCards.data || [];
+
+  function imagem(item) {
+    return item.image_url
+      ? `<img src="${escapar(item.image_url)}"
+             alt="${escapar(item.title)}"
+             loading="lazy">`
+      : `<div class="image-placeholder">Imagem em breve</div>`;
+  }
+
+  function produto(item, tipo) {
+    return `
+      <article class="break-card similar-card">
+        ${imagem(item)}
+        <h4>${escapar(item.title)}</h4>
+        <strong>R$ ${formatarPreco(item.price)}</strong>
+        <button type="button"
+          class="sc-related-open"
+          data-type="${tipo}"
+          data-id="${escapar(item.id)}">
+          ${tipo === "break" ? "VER BREAK" : "VER CARD"}
+        </button>
+      </article>
+    `;
+  }
+
+  if (!breaks.length && !cards.length) {
+    area.innerHTML = "";
+    return;
+  }
+
+  area.innerHTML = `
+    <section class="similar-section">
+      <p class="eyebrow">CONTINUE EXPLORANDO</p>
+      <h3>PRODUTOS <em>RELACIONADOS</em></h3>
+
+      ${breaks.length ? `
+        <h4>OUTROS BREAKS</h4>
+        <div class="similar-grid">
+          ${breaks.map(item => produto(item, "break")).join("")}
+        </div>
+      ` : ""}
+
+      ${cards.length ? `
+        <h4 style="margin-top:28px">CARDS DISPONÍVEIS</h4>
+        <div class="similar-grid">
+          ${cards.map(item => produto(item, "card")).join("")}
+        </div>
+      ` : ""}
+    </section>
+  `;
+
+  area.querySelectorAll(".sc-related-open")
+    .forEach(botao => {
+      botao.addEventListener("click", async () => {
+        const id = botao.dataset.id;
+
+        if (botao.dataset.type === "card") {
+          fecharBreak("inicio");
+          const secaoCards = document.getElementById("cards");
+          if (secaoCards) {
+            secaoCards.scrollIntoView({behavior:"smooth"});
+          }
+          return;
+        }
+
+        const {data, error} = await cliente
+          .from("breaks")
+          .select("*")
+          .eq("id", id)
+          .eq("status", "open")
+          .single();
+
+        if (error || !data) return;
+
+        await abrirBreak(id, [data]);
+        window.scrollTo({top:0,behavior:"smooth"});
+      });
+    });
+};
