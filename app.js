@@ -1113,3 +1113,57 @@ document.getElementById("forgot-password")?.addEventListener("click", async () =
     ? "Erro: " + error.message
     : "Se o e-mail estiver cadastrado, você receberá um link para redefinir sua senha.";
 });
+
+/* REDEFINIÇÃO DE SENHA */
+
+const resetPanel = document.getElementById("reset-password-panel");
+const resetMessage = document.getElementById("reset-password-message");
+
+function abrirTelaNovaSenha() {
+  document.getElementById("auth-panel").hidden = true;
+  resetPanel.hidden = false;
+}
+
+// Reconhecer o link de recuperação enviado pelo Supabase
+cliente.auth.onAuthStateChange((event) => {
+  if (event === "PASSWORD_RECOVERY") {
+    abrirTelaNovaSenha();
+  }
+});
+
+// Salvar a nova senha
+document.getElementById("save-new-password")?.addEventListener("click", async () => {
+  const senha = document.getElementById("new-password").value;
+  const confirmacao = document.getElementById("confirm-new-password").value;
+
+  if (senha.length < 6) {
+    resetMessage.textContent = "A senha deve ter pelo menos 6 caracteres.";
+    return;
+  }
+
+  if (senha !== confirmacao) {
+    resetMessage.textContent = "As senhas não são iguais.";
+    return;
+  }
+
+  resetMessage.textContent = "Salvando nova senha...";
+
+  const { error } = await cliente.auth.updateUser({
+    password: senha
+  });
+
+  if (error) {
+    resetMessage.textContent = "Erro: " + error.message;
+    return;
+  }
+
+  resetMessage.textContent = "Senha alterada com sucesso!";
+
+  await cliente.auth.signOut();
+
+  setTimeout(() => {
+    resetPanel.hidden = true;
+    document.getElementById("auth-panel").hidden = false;
+    resetMessage.textContent = "";
+  }, 1500);
+});
