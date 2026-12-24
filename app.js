@@ -3028,3 +3028,592 @@ async function abrirBreak(id, breaks = []) {
 }
 
 /* FIM DA CORREÇÃO */
+
+/* ==========================================
+   SC CARDS & BREAKS
+   MELHORIAS COMPLETAS DA TELA DO BREAK
+   ========================================== */
+
+(function () {
+  const css = document.createElement("style");
+
+  css.textContent = `
+    /* NAVEGAÇÃO NO TOPO */
+
+    body.break-open .break-top {
+      position: sticky !important;
+      top: 0 !important;
+      z-index: 950 !important;
+      background: rgba(9,9,9,.98) !important;
+      padding: 12px 8px !important;
+      margin: 0 0 24px !important;
+      border-bottom: 1px solid #443720;
+      backdrop-filter: blur(12px);
+    }
+
+    body.break-open .break-navigation {
+      display: flex !important;
+      gap: 10px !important;
+      margin: 0 !important;
+    }
+
+    body.break-open .break-navigation button {
+      flex: 1;
+      min-width: 0;
+      padding: 13px 8px !important;
+      border-radius: 10px !important;
+      font-size: 12px !important;
+      font-weight: 800 !important;
+      cursor: pointer;
+    }
+
+    body.break-open #sc-go-home {
+      background: #151515 !important;
+      border: 1px solid #d6ad57 !important;
+      color: #d6ad57 !important;
+    }
+
+    body.break-open #sc-back-breaks {
+      background: #d6ad57 !important;
+      border: 1px solid #d6ad57 !important;
+      color: #111 !important;
+    }
+
+    body.break-open .break-bottom-actions {
+      display: none !important;
+    }
+
+    /* IMAGEM DO BREAK */
+
+    body.break-open .break-product-section {
+      display: grid;
+      grid-template-columns: minmax(0,1fr) minmax(0,1fr);
+      gap: 26px;
+      align-items: start;
+    }
+
+    body.break-open .break-product-image {
+      width: 100%;
+      max-width: 100%;
+      max-height: 430px;
+      height: auto;
+      object-fit: contain;
+      border-radius: 16px;
+    }
+
+    /* POTES */
+
+    .sc-potes-section {
+      margin: 34px 0;
+    }
+
+    .sc-potes-section h3 {
+      font-size: 25px;
+      margin: 10px 0;
+    }
+
+    .sc-potes-description {
+      color: #bdb6a9;
+      line-height: 1.8;
+      margin-bottom: 22px;
+    }
+
+    .sc-potes-grid {
+      display: grid;
+      grid-template-columns: repeat(2,minmax(0,1fr));
+      gap: 18px;
+    }
+
+    .sc-pote {
+      padding: 24px;
+      border-radius: 16px;
+      border: 1px solid #493b22;
+      background: #141414;
+    }
+
+    .sc-pote h4 {
+      color: #d6ad57;
+      font-size: 23px;
+      margin: 10px 0 18px;
+    }
+
+    .sc-pote ul {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+    }
+
+    .sc-pote li {
+      padding: 11px 0;
+      border-bottom: 1px solid #30291d;
+      color: #eee9df;
+      font-size: 14px;
+    }
+
+    .sc-pote li:last-child {
+      border-bottom: 0;
+    }
+
+    /* PRODUTOS RELACIONADOS */
+
+    .sc-related-heading {
+      margin: 42px 0 20px;
+    }
+
+    .sc-related-heading h3 {
+      font-size: 25px;
+      margin: 8px 0;
+    }
+
+    .sc-related-heading em {
+      color: #d6ad57;
+      font-style: normal;
+    }
+
+    #similar-products .similar-grid {
+      display: grid;
+      grid-template-columns: repeat(
+        auto-fit,minmax(190px,1fr)
+      );
+      gap: 18px;
+    }
+
+    #similar-products .similar-card {
+      background: #141414;
+      border: 1px solid #40351f;
+      border-radius: 15px;
+      padding: 14px;
+      overflow: hidden;
+    }
+
+    #similar-products .similar-card img {
+      width: 100%;
+      height: 180px;
+      object-fit: contain;
+      border-radius: 10px;
+    }
+
+    #similar-products .similar-card button {
+      width: 100%;
+      background: #d6ad57;
+      border: none;
+      border-radius: 9px;
+      padding: 12px;
+      color: #111;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    /* LOGIN PERSONALIZADO */
+
+    .sc-premium-login {
+      position: fixed;
+      inset: 0;
+      z-index: 11000;
+      background: rgba(0,0,0,.87);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .sc-premium-login[hidden] {
+      display: none !important;
+    }
+
+    .sc-premium-login-box {
+      width: 100%;
+      max-width: 410px;
+      padding: 28px 22px;
+      background: #151515;
+      border: 1px solid #786038;
+      border-radius: 20px;
+      color: white;
+      text-align: center;
+      box-shadow: 0 25px 75px #000b;
+    }
+
+    .sc-premium-login-box h3 {
+      font-size: 24px;
+      color: #e5bd6c;
+      margin: 12px 0;
+    }
+
+    .sc-premium-login-box p {
+      color: #bdb7ab;
+      line-height: 1.6;
+    }
+
+    .sc-premium-login-actions {
+      display: grid;
+      gap: 11px;
+      margin-top: 24px;
+    }
+
+    .sc-premium-login-actions button {
+      width: 100%;
+      padding: 15px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    #sc-premium-enter {
+      background: #d6ad57;
+      border: none;
+      color: #111;
+    }
+
+    #sc-premium-register {
+      background: transparent;
+      border: 1px solid #d6ad57;
+      color: #d6ad57;
+    }
+
+    #sc-premium-cancel {
+      background: transparent;
+      border: none;
+      color: #aaa;
+    }
+
+    @media(max-width:700px) {
+      body.break-open .break-product-section,
+      .sc-potes-grid {
+        grid-template-columns: 1fr;
+      }
+
+      body.break-open .break-product-image {
+        max-height: 300px;
+      }
+
+      .sc-pote {
+        padding: 19px;
+      }
+
+      body.break-open .break-navigation button {
+        font-size: 11px !important;
+        padding: 12px 5px !important;
+      }
+
+      #similar-products .similar-grid {
+        grid-template-columns: repeat(2,minmax(0,1fr));
+        gap: 10px;
+      }
+
+      #similar-products .similar-card img {
+        height: 115px;
+      }
+    }
+  `;
+
+  document.head.appendChild(css);
+
+  /* JANELA DE LOGIN */
+
+  const loginModal = document.createElement("div");
+  loginModal.className = "sc-premium-login";
+  loginModal.hidden = true;
+
+  loginModal.innerHTML = `
+    <div class="sc-premium-login-box"
+         role="dialog"
+         aria-modal="true"
+         aria-labelledby="sc-premium-title">
+
+      <span class="eyebrow">
+        SC CARDS & BREAKS
+      </span>
+
+      <h3 id="sc-premium-title">
+        SUA PRÓXIMA CARTA COMEÇA AQUI
+      </h3>
+
+      <p>
+        Entre na sua conta ou faça seu cadastro
+        para continuar com a vaga escolhida.
+      </p>
+
+      <div class="sc-premium-login-actions">
+        <button type="button" id="sc-premium-enter">
+          ENTRAR NA MINHA CONTA
+        </button>
+
+        <button type="button" id="sc-premium-register">
+          CRIAR MINHA CONTA
+        </button>
+
+        <button type="button" id="sc-premium-cancel">
+          VOLTAR AO BREAK
+        </button>
+      </div>
+    </div>
+  `;
+
+  document.body.appendChild(loginModal);
+
+  function fecharLoginPremium() {
+    loginModal.hidden = true;
+  }
+
+  document.getElementById("sc-premium-enter")
+    .addEventListener("click", () => {
+      fecharLoginPremium();
+      mostrarTela(authPanel);
+    });
+
+  document.getElementById("sc-premium-register")
+    .addEventListener("click", () => {
+      fecharLoginPremium();
+      mostrarTela(signupPanel);
+    });
+
+  document.getElementById("sc-premium-cancel")
+    .addEventListener("click", fecharLoginPremium);
+
+  loginModal.addEventListener("click", evento => {
+    if (evento.target === loginModal) {
+      fecharLoginPremium();
+    }
+  });
+
+  /* INTERCEPTAR CONFIRMAÇÃO SEM LOGIN */
+
+  const confirmar = document.getElementById(
+    "sc-selection-confirm"
+  );
+
+  if (confirmar) {
+    confirmar.addEventListener(
+      "click",
+      evento => {
+        if (usuarioAtual) return;
+
+        evento.preventDefault();
+        evento.stopImmediatePropagation();
+
+        if (typeof scFecharSelecao === "function") {
+          scFecharSelecao();
+        }
+
+        loginModal.hidden = false;
+      },
+      true
+    );
+  }
+
+  /* IDENTIFICAR O BREAK MERLIN UEFA */
+
+  function ehMerlinUEFA(area) {
+    const titulo = area.querySelector(
+      ".break-info h2, .break-detail-info h2"
+    )?.textContent || "";
+
+    return /merlin/i.test(titulo) &&
+           /uefa/i.test(titulo);
+  }
+
+  /* GARANTIR NAVEGAÇÃO NO TOPO */
+
+  function corrigirTopo(area) {
+    let topo = area.querySelector(".break-top");
+
+    if (!topo) {
+      topo = document.createElement("div");
+      topo.className = "break-top";
+
+      topo.innerHTML = `
+        <div class="break-navigation">
+          <button type="button" id="sc-go-home">
+            ← VOLTAR AO INÍCIO
+          </button>
+
+          <button type="button" id="sc-back-breaks">
+            ← VOLTAR AOS BREAKS
+          </button>
+        </div>
+      `;
+
+      area.prepend(topo);
+    }
+
+    topo.style.display = "";
+
+    const botaoInicio = topo.querySelector(
+      "#sc-go-home"
+    );
+
+    const botaoBreaks = topo.querySelector(
+      "#sc-back-breaks"
+    );
+
+    if (botaoInicio && !botaoInicio.dataset.scBound) {
+      botaoInicio.dataset.scBound = "1";
+      botaoInicio.addEventListener("click", () => {
+        fecharBreak("inicio");
+      });
+    }
+
+    if (botaoBreaks && !botaoBreaks.dataset.scBound) {
+      botaoBreaks.dataset.scBound = "1";
+      botaoBreaks.addEventListener("click", () => {
+        fecharBreak("breaks");
+      });
+    }
+  }
+
+  /* INSERIR POTES ACIMA DOS NÚMEROS */
+
+  function corrigirPotes(area) {
+    if (!ehMerlinUEFA(area)) return;
+
+    const vagas = area.querySelector(
+      ".spots-section, .break-spots-section"
+    );
+
+    if (!vagas) return;
+
+    // Evita duplicar os potes já existentes.
+    const potesExistentes = area.querySelector(
+      ".pots-container, .sc-restored-pots, .sc-potes-section"
+    );
+
+    if (potesExistentes) {
+      if (potesExistentes.nextElementSibling !== vagas) {
+        vagas.before(potesExistentes);
+      }
+      return;
+    }
+
+    const secao = document.createElement("section");
+    secao.className = "sc-potes-section";
+
+    secao.innerHTML = `
+      <span class="eyebrow">ENTENDA O PROCESSO</span>
+
+      <h3>COMO FUNCIONA O BREAK?</h3>
+
+      <p class="sc-potes-description">
+        Cada número recebe dois times sorteados:
+        um do Pote A e outro do Pote B.
+        Os cards encontrados desses times
+        pertencem ao participante correspondente.
+      </p>
+
+      <div class="sc-potes-grid">
+        <div class="sc-pote">
+          <span class="eyebrow">PRIMEIRO SORTEIO</span>
+          <h4>POTE A</h4>
+
+          <ul>
+            ${poteA.map(time =>
+              `<li>${escapar(time)}</li>`
+            ).join("")}
+          </ul>
+        </div>
+
+        <div class="sc-pote">
+          <span class="eyebrow">SEGUNDO SORTEIO</span>
+          <h4>POTE B</h4>
+
+          <ul>
+            ${poteB.map(time =>
+              `<li>${escapar(time)}</li>`
+            ).join("")}
+          </ul>
+        </div>
+      </div>
+    `;
+
+    vagas.before(secao);
+  }
+
+  /* PRODUTOS RELACIONADOS */
+
+  function corrigirRelacionados(area) {
+    const relacionados = area.querySelector(
+      "#similar-products"
+    );
+
+    if (!relacionados) return;
+
+    // Mantém relacionados como última seção.
+    if (relacionados.nextElementSibling) {
+      area.appendChild(relacionados);
+    }
+
+    // A função existente consulta os outros
+    // breaks abertos diretamente no Supabase.
+    if (
+      typeof carregarProdutosSemelhantes === "function" &&
+      !relacionados.dataset.scCarregado
+    ) {
+      relacionados.dataset.scCarregado = "1";
+
+      const titulo = area.querySelector(
+        ".break-info h2, .break-detail-info h2"
+      )?.textContent || "";
+
+      cliente.from("breaks")
+        .select("id")
+        .eq("status", "open")
+        .eq("title", titulo)
+        .limit(1)
+        .then(({data}) => {
+          if (
+            data &&
+            data[0] &&
+            relacionados.isConnected
+          ) {
+            carregarProdutosSemelhantes(data[0].id);
+          }
+        });
+    }
+  }
+
+  /* APLICAR TUDO NA TELA DO BREAK */
+
+  function atualizarTelaBreak() {
+    if (
+      !document.body.classList.contains("break-open")
+    ) return;
+
+    const area = document.getElementById(
+      "break-detail-content"
+    );
+
+    if (!area || !area.querySelector(".break-info h2")) {
+      return;
+    }
+
+    corrigirTopo(area);
+    corrigirPotes(area);
+    corrigirRelacionados(area);
+  }
+
+  const areaBreak = document.getElementById(
+    "break-detail-content"
+  );
+
+  if (areaBreak) {
+    let atualizacaoPendente = false;
+
+    const observador = new MutationObserver(() => {
+      if (atualizacaoPendente) return;
+
+      atualizacaoPendente = true;
+
+      requestAnimationFrame(() => {
+        atualizacaoPendente = false;
+        atualizarTelaBreak();
+      });
+    });
+
+    observador.observe(areaBreak, {
+      childList: true,
+      subtree: false
+    });
+  }
+
+  atualizarTelaBreak();
+})();
