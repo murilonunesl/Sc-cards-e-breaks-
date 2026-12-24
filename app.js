@@ -1694,3 +1694,78 @@ botaoNovoCard?.addEventListener("click", () => {
     "admin-card-message"
   ).textContent = "";
 });
+
+/* CORREÇÃO DOS BOTÕES DE RESERVA */
+
+async function salvarReservaCorrigida(status) {
+  const mensagem = document.getElementById("admin-feedback");
+  const nome = document.getElementById("admin-reserved-name")?.value.trim();
+
+  if (!adminSelectedSpot) {
+    alert("Selecione um número primeiro.");
+    return;
+  }
+
+  if (status === "reserved" && !nome) {
+    alert("Digite o nome da pessoa.");
+    return;
+  }
+
+  const dados = {
+    status: status,
+    reserved_name: status === "free"
+      ? null
+      : (nome || adminSelectedSpot.reserved_name || null)
+  };
+
+  if (mensagem) mensagem.textContent = "Salvando...";
+
+  try {
+    const { data, error } = await cliente
+      .from("break_spots")
+      .update(dados)
+      .eq("id", adminSelectedSpot.id)
+      .select("id,status");
+
+    if (error) throw error;
+
+    if (!data || data.length === 0) {
+      throw new Error(
+        "O Supabase não confirmou a alteração. Verifique as permissões da tabela."
+      );
+    }
+
+    alert("Número atualizado com sucesso!");
+
+    adminSelectedSpot = null;
+
+    document.getElementById(
+      "admin-reservation-editor"
+    ).hidden = true;
+
+    await carregarNumerosAdmin();
+
+  } catch (erro) {
+    alert("Erro ao atualizar número: " + erro.message);
+
+    if (mensagem) {
+      mensagem.textContent = erro.message;
+    }
+  }
+}
+
+[
+  ["admin-reserve-button", "reserved"],
+  ["admin-paid-button", "paid"],
+  ["admin-release-button", "free"]
+].forEach(([id, status]) => {
+  const antigo = document.getElementById(id);
+  if (!antigo) return;
+
+  const novo = antigo.cloneNode(true);
+  antigo.replaceWith(novo);
+
+  novo.addEventListener("click", () => {
+    salvarReservaCorrigida(status);
+  });
+});
