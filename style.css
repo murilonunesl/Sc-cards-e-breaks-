@@ -2331,3 +2331,156 @@ button:disabled {
     width: min(94vw, 430px);
   }
 }
+
+/* ========================================
+   SC CARDS & BREAKS — MINHA CONTA
+======================================== */
+
+.sc-account {
+  max-width: 1200px;
+  margin: 24px auto 45px;
+  padding: 28px;
+  background: linear-gradient(145deg, #181818, #0d0d0d);
+  border: 1px solid #40331c;
+  border-radius: 18px;
+  color: #f5f1e9;
+}
+
+.sc-account-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 24px;
+  padding-bottom: 26px;
+  border-bottom: 1px solid #3a3021;
+}
+
+.sc-account-eyebrow {
+  color: #d6ad57;
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 3px;
+}
+
+.sc-account-top h2 {
+  font-size: clamp(30px, 5vw, 48px);
+  margin: 12px 0;
+  font-weight: 800;
+}
+
+.sc-account-top h2 em {
+  color: #d6ad57;
+  font-style: normal;
+}
+
+.sc-account-welcome {
+  color: #b5afa4;
+  margin-bottom: 10px;
+}
+
+.sc-account-email {
+  display: inline-block;
+  color: #f5f1e9;
+  overflow-wrap: anywhere;
+}
+
+.sc-account #account-logout {
+  background: transparent;
+  color: #d6ad57;
+  border: 1px solid #d6ad57;
+  padding: 15px 22px;
+  border-radius: 8px;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.sc-account #account-logout:hover {
+  background: #d6ad57;
+  color: #090909;
+}
+
+.sc-account-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+  margin-top: 26px;
+}
+
+.sc-account-tile {
+  padding: 26px;
+  border-radius: 14px;
+  background: #202020;
+  border: 1px solid #383127;
+  transition: border-color 0.2s ease;
+}
+
+.sc-account-tile:hover {
+  border-color: #d6ad57;
+}
+
+.sc-account-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 44px;
+  height: 44px;
+  padding: 8px;
+  background: #342b1b;
+  border-radius: 10px;
+  color: #d6ad57;
+  font-size: 23px;
+  font-weight: 800;
+}
+
+.sc-account-tile h3 {
+  margin: 18px 0 10px;
+  color: #f5f1e9;
+  font-size: 20px;
+}
+
+.sc-account-tile p {
+  color: #aaa49a;
+  line-height: 1.6;
+}
+
+.sc-account-tag {
+  display: inline-block;
+  margin-top: 14px;
+  padding: 8px 12px;
+  background: #302719;
+  color: #d6ad57;
+  border-radius: 6px;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+/* CELULAR */
+@media (max-width: 650px) {
+  .sc-account {
+    margin: 16px 12px 30px;
+    padding: 20px;
+  }
+
+  .sc-account-top {
+    align-items: stretch;
+  }
+
+  .sc-account #account-logout {
+    width: 100%;
+  }
+
+  .sc-account-grid {
+    grid-template-columns: 1fr;
+    gap: 14px;
+  }
+
+  .sc-account-tile {
+    padding: 20px;
+  }
+}
+
+/* MANTER PAINEL OCULTO QUANDO NECESSÁRIO */
+.sc-account[hidden] {
+  display: none !important;
+}
