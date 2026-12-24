@@ -2684,53 +2684,6 @@ scSelectionOverlay.innerHTML = `
   </div>
 `;
 
-document.body.appendChild(scSelectionOverlay);
-
-let scVagaSelecionada = null;
-
-function scFecharSelecao() {
-  scSelectionOverlay.hidden = true;
-  scVagaSelecionada = null;
-}
-
-document.getElementById("sc-selection-cancel")
-  .addEventListener("click", scFecharSelecao);
-
-scSelectionOverlay.addEventListener("click", evento => {
-  if (evento.target === scSelectionOverlay) {
-    scFecharSelecao();
-  }
-});
-
-function scAbrirSelecao(vaga) {
-  scVagaSelecionada = vaga;
-
-  document.getElementById("sc-selection-break")
-    .textContent = vaga.titulo;
-
-  document.getElementById("sc-selection-name")
-    .textContent = vaga.nome;
-
-  document.getElementById("sc-selection-price")
-    .textContent = "R$ " + formatarPreco(vaga.preco);
-
-  const botao = document.getElementById(
-    "sc-selection-confirm"
-  );
-
-  botao.textContent = usuarioAtual
-    ? "ADICIONAR AO CARRINHO"
-    : "ENTRAR PARA CONTINUAR";
-
-  document.getElementById("sc-selection-message")
-    .textContent = usuarioAtual
-      ? "Confira sua vaga antes de adicionar."
-      : "É necessário entrar ou criar uma conta para continuar.";
-
-  scSelectionOverlay.hidden = false;
-  botao.focus();
-}
-
 document.getElementById("sc-selection-confirm")
   .addEventListener("click", async () => {
     const vaga = scVagaSelecionada;
@@ -2746,12 +2699,60 @@ document.getElementById("sc-selection-confirm")
       "sc-selection-confirm"
     );
 
+    if (botao.disabled) return;
     botao.disabled = true;
 
     try {
-      // Confere se a vaga ainda aparece disponível.
-      const { data, error } = await cliente
-        .from("break_spots")
+      const jaExiste = carrinho.some(item =>
+        item.tipo === "break" &&
+        String(item.id) === String(vaga.id)
+      );
+
+      if (jaExiste) {
+        alert("Essa vaga já está no seu carrinho.");
+        scFecharSelecao();
+        return;
+      }
+
+      const { data, error } = await cliente.rpc(
+        "sc_reservar_numero",
+        { p_spot_id: vaga.id }
+      );
+
+      if (error) throw error;
+
+      if (data?.success === false || data?.error) {
+        throw new Error(
+          data.message || data.error ||
+          "Não foi possível reservar a vaga."
+        );
+      }
+
+      carrinho.push({
+        tipo: "break",
+        id: vaga.id,
+        break_id: vaga.break_id,
+        titulo: vaga.titulo,
+        nome: vaga.nome,
+        preco: Number(vaga.preco),
+        quantidade: 1,
+        reserved_until: data?.reserved_until || null
+      });
+
+      atualizarCarrinho();
+      scFecharSelecao();
+
+    } catch (erro) {
+      alert(
+        "Não foi possível reservar a vaga: " +
+        erro.message
+      );
+      console.error(erro);
+    } finally {
+      botao.disabled = false;
+    }
+  });
+
         .select("status")
         .eq("id", vaga.id)
         .single();
