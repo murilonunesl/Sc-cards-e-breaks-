@@ -2363,3 +2363,668 @@ document.addEventListener("DOMContentLoaded", () => {
 // FIM DO APP.JS
 // SC CARDS & BREAKS
 // ==========================================
+
+/* ==========================================
+   SC CARDS & BREAKS
+   CORREÇÃO DA TELA DO BREAK
+   E SELEÇÃO DE VAGAS
+   ========================================== */
+
+const scEstilo = document.createElement("style");
+scEstilo.textContent = `
+  .break-product-section {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 30px;
+    align-items: start;
+    margin: 24px 0 35px;
+  }
+
+  .break-product-image {
+    display: block;
+    width: 100%;
+    max-width: 100%;
+    height: auto;
+    max-height: 430px;
+    object-fit: contain;
+    border-radius: 16px;
+    background: #151515;
+  }
+
+  .break-info {
+    min-width: 0;
+  }
+
+  .break-info h2 {
+    overflow-wrap: anywhere;
+  }
+
+  .break-top {
+    margin-bottom: 20px;
+  }
+
+  .break-navigation,
+  .break-bottom-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin: 18px 0;
+  }
+
+  .break-navigation button,
+  .break-bottom-actions button {
+    border: 1px solid #d6ad57;
+    border-radius: 10px;
+    background: #151515;
+    color: #eac878;
+    padding: 12px 18px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+
+  .break-how,
+  .pots-container,
+  .spots-section,
+  .related-section {
+    margin: 30px 0;
+  }
+
+  .pots-container {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 18px;
+  }
+
+  .pot-card {
+    background: #141414;
+    border: 1px solid #30291d;
+    border-radius: 16px;
+    padding: 22px;
+  }
+
+  .pot-card ul {
+    padding-left: 20px;
+    line-height: 1.9;
+  }
+
+  #spots-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(115px, 1fr));
+    gap: 12px;
+    margin-top: 20px;
+  }
+
+  #spots-grid .spot-item {
+    min-height: 95px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    gap: 6px;
+    padding: 12px 8px;
+    border-radius: 12px;
+    border: 1px solid #51452c;
+    background: #171717;
+    color: #f5f1e9;
+    font: inherit;
+    text-align: center;
+    overflow-wrap: anywhere;
+  }
+
+  #spots-grid .spot-item.free {
+    cursor: pointer;
+    border-color: #a68b53;
+  }
+
+  #spots-grid .spot-item.free:hover {
+    background: #292216;
+  }
+
+  #spots-grid .spot-item.reserved,
+  #spots-grid .spot-item.paid {
+    opacity: .55;
+    cursor: not-allowed;
+  }
+
+  #spots-grid .spot-item strong {
+    font-size: 14px;
+  }
+
+  #spots-grid .spot-item small {
+    color: #d6ad57;
+  }
+
+  .sc-selection-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 9999;
+    background: rgba(0,0,0,.84);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 20px;
+  }
+
+  .sc-selection-overlay[hidden] {
+    display: none !important;
+  }
+
+  .sc-selection-box {
+    position: relative;
+    width: 100%;
+    max-width: 410px;
+    padding: 28px;
+    border-radius: 20px;
+    border: 1px solid #66512b;
+    background: #151515;
+    color: #fff;
+    box-shadow: 0 20px 70px #0009;
+    text-align: center;
+  }
+
+  .sc-selection-box h3 {
+    margin: 12px 0;
+    font-size: 23px;
+  }
+
+  .sc-selection-price {
+    color: #e8be66;
+    font-size: 28px;
+    font-weight: 800;
+    margin: 20px 0;
+  }
+
+  .sc-selection-actions {
+    display: grid;
+    gap: 10px;
+    margin-top: 18px;
+  }
+
+  .sc-selection-actions button {
+    width: 100%;
+    padding: 14px;
+    border-radius: 10px;
+    font: inherit;
+    font-weight: 800;
+    cursor: pointer;
+  }
+
+  .sc-selection-confirm {
+    background: #d6ad57;
+    color: #111;
+    border: none;
+  }
+
+  .sc-selection-cancel {
+    background: transparent;
+    color: #eee;
+    border: 1px solid #555;
+  }
+
+  .sc-selection-message {
+    color: #d9d2c5;
+    font-size: 13px;
+  }
+
+  @media (max-width: 700px) {
+    .break-product-section,
+    .pots-container {
+      grid-template-columns: 1fr;
+    }
+
+    .break-product-image {
+      max-height: 290px;
+    }
+
+    #spots-grid {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    .break-navigation button,
+    .break-bottom-actions button {
+      flex: 1;
+      font-size: 12px;
+    }
+  }
+`;
+document.head.appendChild(scEstilo);
+
+
+/* JANELA DE SELEÇÃO */
+
+const scSelectionOverlay = document.createElement("div");
+scSelectionOverlay.className = "sc-selection-overlay";
+scSelectionOverlay.hidden = true;
+
+scSelectionOverlay.innerHTML = `
+  <div class="sc-selection-box"
+       role="dialog"
+       aria-modal="true"
+       aria-labelledby="sc-selection-title">
+
+    <p class="eyebrow">SC CARDS & BREAKS</p>
+
+    <h3 id="sc-selection-title">
+      CONFIRMAR SELEÇÃO
+    </h3>
+
+    <p id="sc-selection-break"></p>
+
+    <h3 id="sc-selection-name"></h3>
+
+    <div class="sc-selection-price"
+         id="sc-selection-price"></div>
+
+    <p class="sc-selection-message"
+       id="sc-selection-message">
+      Confira sua escolha antes de continuar.
+    </p>
+
+    <div class="sc-selection-actions">
+      <button type="button"
+              id="sc-selection-confirm"
+              class="sc-selection-confirm">
+        ADICIONAR AO CARRINHO
+      </button>
+
+      <button type="button"
+              id="sc-selection-cancel"
+              class="sc-selection-cancel">
+        CANCELAR
+      </button>
+    </div>
+  </div>
+`;
+
+document.body.appendChild(scSelectionOverlay);
+
+let scVagaSelecionada = null;
+
+function scFecharSelecao() {
+  scSelectionOverlay.hidden = true;
+  scVagaSelecionada = null;
+}
+
+document.getElementById("sc-selection-cancel")
+  .addEventListener("click", scFecharSelecao);
+
+scSelectionOverlay.addEventListener("click", evento => {
+  if (evento.target === scSelectionOverlay) {
+    scFecharSelecao();
+  }
+});
+
+function scAbrirSelecao(vaga) {
+  scVagaSelecionada = vaga;
+
+  document.getElementById("sc-selection-break")
+    .textContent = vaga.titulo;
+
+  document.getElementById("sc-selection-name")
+    .textContent = vaga.nome;
+
+  document.getElementById("sc-selection-price")
+    .textContent = "R$ " + formatarPreco(vaga.preco);
+
+  const botao = document.getElementById(
+    "sc-selection-confirm"
+  );
+
+  botao.textContent = usuarioAtual
+    ? "ADICIONAR AO CARRINHO"
+    : "ENTRAR PARA CONTINUAR";
+
+  document.getElementById("sc-selection-message")
+    .textContent = usuarioAtual
+      ? "Confira sua vaga antes de adicionar."
+      : "É necessário entrar ou criar uma conta para continuar.";
+
+  scSelectionOverlay.hidden = false;
+  botao.focus();
+}
+
+document.getElementById("sc-selection-confirm")
+  .addEventListener("click", async () => {
+    const vaga = scVagaSelecionada;
+    if (!vaga) return;
+
+    if (!usuarioAtual) {
+      scFecharSelecao();
+      mostrarTela(authPanel);
+      return;
+    }
+
+    const botao = document.getElementById(
+      "sc-selection-confirm"
+    );
+
+    botao.disabled = true;
+
+    try {
+      // Confere se a vaga ainda aparece disponível.
+      const { data, error } = await cliente
+        .from("break_spots")
+        .select("status")
+        .eq("id", vaga.id)
+        .single();
+
+      if (error) throw error;
+
+      if (!data || data.status !== "free") {
+        alert("Essa vaga não está mais disponível.");
+        scFecharSelecao();
+        return;
+      }
+
+      const jaExiste = carrinho.some(item =>
+        item.tipo === "break" &&
+        String(item.id) === String(vaga.id)
+      );
+
+      if (jaExiste) {
+        alert("Essa vaga já está no seu carrinho.");
+        scFecharSelecao();
+        return;
+      }
+
+      carrinho.push({
+        tipo: "break",
+        id: vaga.id,
+        break_id: vaga.break_id,
+        titulo: vaga.titulo,
+        nome: vaga.nome,
+        preco: Number(vaga.preco),
+        quantidade: 1
+      });
+
+      atualizarCarrinho();
+      scFecharSelecao();
+
+      // O carrinho não abre automaticamente.
+      // O comprador pode continuar escolhendo vagas.
+
+    } catch (erro) {
+      alert("Não foi possível verificar a vaga. Tente novamente.");
+      console.error(erro);
+    } finally {
+      botao.disabled = false;
+    }
+  });
+
+
+/* TELA DO BREAK NO VISUAL ANTERIOR */
+
+async function abrirBreak(id, breaks = []) {
+  const item = breaks.find(
+    b => String(b.id) === String(id)
+  );
+
+  if (!item) {
+    alert("Break não encontrado.");
+    return;
+  }
+
+  scFecharSelecao();
+
+  lista.hidden = true;
+  detalhe.hidden = false;
+  document.body.classList.add("break-open");
+  detalhe.scrollTop = 0;
+
+  const formato = item.break_format || "numbers";
+
+  const nomesFormatos = {
+    numbers: "Números",
+    teams: "Times",
+    players: "Jogadores"
+  };
+
+  const imagem = item.image_url
+    ? `<img src="${escapar(item.image_url)}"
+            alt="${escapar(item.title)}"
+            class="break-product-image">`
+    : `<div class="image-placeholder">
+         Imagem em breve
+       </div>`;
+
+  const checklist = item.checklist_url
+    ? `<a class="outline-button"
+          href="${escapar(item.checklist_url)}"
+          target="_blank"
+          rel="noopener noreferrer">
+         VER CHECKLIST
+       </a>`
+    : "";
+
+  const descricao = escapar(
+    item.description || ""
+  ).replace(/\n/g, "<br>");
+
+  const temPotes =
+    formato === "numbers" &&
+    /merlin/i.test(item.title || "") &&
+    /uefa/i.test(item.title || "");
+
+  const secaoPotes = temPotes ? `
+    <section class="break-how">
+      <span class="eyebrow">ENTENDA O PROCESSO</span>
+      <h3>Como funciona o break?</h3>
+      <p>
+        Cada número recebe dois times sorteados:
+        um do Pote A e outro do Pote B.
+      </p>
+    </section>
+
+    <div class="pots-container">
+      <section class="pot-card">
+        <span class="eyebrow">PRIMEIRO SORTEIO</span>
+        <h3>POTE A</h3>
+        <ul>
+          ${poteA.map(time =>
+            `<li>${escapar(time)}</li>`
+          ).join("")}
+        </ul>
+      </section>
+
+      <section class="pot-card">
+        <span class="eyebrow">SEGUNDO SORTEIO</span>
+        <h3>POTE B</h3>
+        <ul>
+          ${poteB.map(time =>
+            `<li>${escapar(time)}</li>`
+          ).join("")}
+        </ul>
+      </section>
+    </div>
+  ` : "";
+
+  conteudo.innerHTML = `
+    <div class="break-top">
+      <div class="break-navigation">
+        <button type="button" id="sc-go-home">
+          ← VOLTAR AO INÍCIO
+        </button>
+
+        <button type="button" id="sc-back-breaks">
+          ← VOLTAR AOS BREAKS
+        </button>
+      </div>
+    </div>
+
+    <div class="break-product-section">
+      ${imagem}
+
+      <div class="break-info">
+        <span class="eyebrow">SC CARDS & BREAKS</span>
+
+        <h2>${escapar(item.title)}</h2>
+
+        <p>${descricao}</p>
+
+        <div class="break-price">
+          R$ ${formatarPreco(item.price)}
+        </div>
+
+        <p>
+          Formato: ${escapar(nomesFormatos[formato] || "Números")}
+        </p>
+
+        <p id="sc-break-availability">
+          Carregando disponibilidade...
+        </p>
+
+        ${checklist}
+      </div>
+    </div>
+
+    ${secaoPotes}
+
+    <section class="spots-section">
+      <span class="eyebrow">
+        GARANTA SUA PARTICIPAÇÃO
+      </span>
+
+      <h3>Escolha sua vaga</h3>
+
+      <div class="spots-legend">
+        <span>🟢 Livre</span>
+        <span>🟡 Reservado</span>
+        <span>⚫ Pago</span>
+      </div>
+
+      <div id="spots-grid">
+        Carregando vagas...
+      </div>
+    </section>
+
+    <div class="break-bottom-actions">
+      <button type="button" id="sc-bottom-home">
+        VOLTAR AO INÍCIO
+      </button>
+
+      <button type="button" id="sc-bottom-breaks">
+        VOLTAR AOS BREAKS
+      </button>
+    </div>
+
+    <section class="related-section">
+      <span class="eyebrow">
+        CONTINUE EXPLORANDO
+      </span>
+
+      <h3>Você também pode gostar</h3>
+
+      <div id="similar-products"></div>
+    </section>
+  `;
+
+  document.getElementById("sc-go-home")
+    .addEventListener("click", () => fecharBreak("inicio"));
+
+  document.getElementById("sc-back-breaks")
+    .addEventListener("click", () => fecharBreak("breaks"));
+
+  document.getElementById("sc-bottom-home")
+    .addEventListener("click", () => fecharBreak("inicio"));
+
+  document.getElementById("sc-bottom-breaks")
+    .addEventListener("click", () => fecharBreak("breaks"));
+
+  try {
+    const { data, error } = await cliente
+      .from("break_spots")
+      .select(
+        "id, break_id, spot_number, slot_label, slot_price, status"
+      )
+      .eq("break_id", id)
+      .order("spot_number", { ascending: true });
+
+    if (error) throw error;
+
+    const vagas = data || [];
+    const livres = vagas.filter(
+      vaga => vaga.status === "free"
+    ).length;
+
+    document.getElementById("sc-break-availability")
+      .textContent =
+        `${livres} de ${vagas.length} vagas disponíveis`;
+
+    const grade = document.getElementById("spots-grid");
+
+    grade.innerHTML = vagas.length
+      ? vagas.map(vaga => {
+          const nome = vaga.slot_label ||
+            `Número ${vaga.spot_number}`;
+
+          const preco = vaga.slot_price != null
+            ? Number(vaga.slot_price)
+            : Number(item.price || 0);
+
+          const status = vaga.status === "paid"
+            ? "PAGO"
+            : vaga.status === "reserved"
+              ? "RESERVADO"
+              : "LIVRE";
+
+          const livre = vaga.status === "free";
+
+          return `
+            <button
+              type="button"
+              class="spot-item ${escapar(vaga.status)}"
+              data-spot-id="${escapar(vaga.id)}"
+              ${livre ? "" : "disabled"}
+            >
+              <strong>${escapar(nome)}</strong>
+              <span>R$ ${formatarPreco(preco)}</span>
+              <small>${status}</small>
+            </button>
+          `;
+        }).join("")
+      : "<p>Nenhuma vaga cadastrada.</p>";
+
+    grade.querySelectorAll(".spot-item.free")
+      .forEach(botao => {
+        botao.addEventListener("click", () => {
+          const vaga = vagas.find(
+            v => String(v.id) ===
+              String(botao.dataset.spotId)
+          );
+
+          if (!vaga) return;
+
+          const nome = vaga.slot_label ||
+            `Número ${vaga.spot_number}`;
+
+          const preco = vaga.slot_price != null
+            ? Number(vaga.slot_price)
+            : Number(item.price || 0);
+
+          scAbrirSelecao({
+            id: vaga.id,
+            break_id: id,
+            titulo: item.title,
+            nome,
+            preco
+          });
+        });
+      });
+
+  } catch (erro) {
+    console.error("Erro nas vagas:", erro);
+
+    const grade = document.getElementById("spots-grid");
+
+    if (grade) {
+      grade.textContent =
+        "Não foi possível carregar as vagas: " +
+        erro.message;
+    }
+  }
+
+  carregarProdutosSemelhantes(id);
+}
+
+/* FIM DA CORREÇÃO */
