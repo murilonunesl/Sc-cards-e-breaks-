@@ -2118,3 +2118,46 @@ button:disabled {
   }
 }
 
+/* CORREÇÃO DO BREAK NO CELULAR */
+
+@media (max-width: 768px) {
+  .break-detail,
+  .break-detail-layout,
+  .break-detail-visual,
+  .break-detail-info,
+  .break-spots-section {
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    box-sizing: border-box;
+  }
+
+  .break-detail-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 24px;
+  }
+
+  .break-detail-image {
+    display: block;
+    width: 100%;
+    max-width: 100%;
+    height: auto;
+    max-height: 420px;
+    object-fit: contain;
+    border-radius: 10px;
+  }
+
+  #break-detail-content {
+    width: 100%;
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+
+  #spots-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 10px;
+  }
+}
+
