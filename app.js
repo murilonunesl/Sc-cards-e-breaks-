@@ -1094,3 +1094,22 @@ document.addEventListener("click", (evento) => {
     atualizarCarrinho();
   }
 });
+// RECUPERAÇÃO DE SENHA
+document.getElementById("forgot-password")?.addEventListener("click", async () => {
+  const email = document.getElementById("auth-email").value.trim();
+
+  if (!email) {
+    authMessage.textContent = "Digite seu e-mail para recuperar a senha.";
+    return;
+  }
+
+  authMessage.textContent = "Enviando e-mail de recuperação...";
+
+  const { error } = await cliente.auth.resetPasswordForEmail(email, {
+    redirectTo: window.location.origin + window.location.pathname
+  });
+
+  authMessage.textContent = error
+    ? "Erro: " + error.message
+    : "Se o e-mail estiver cadastrado, você receberá um link para redefinir sua senha.";
+});
