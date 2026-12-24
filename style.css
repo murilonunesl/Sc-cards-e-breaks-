@@ -2161,3 +2161,36 @@ button:disabled {
   }
 }
 
+/* IMAGEM DO BREAK MENOR NO CELULAR */
+
+@media (max-width: 768px) {
+  #break-detail .break-detail-layout {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    width: 100%;
+  }
+
+  #break-detail .break-detail-visual {
+    width: 100%;
+    max-width: 300px;
+    margin: 0 auto;
+    overflow: hidden;
+  }
+
+  #break-detail .break-detail-image {
+    display: block;
+    width: 100%;
+    max-width: 300px;
+    height: 260px;
+    max-height: 260px;
+    object-fit: contain;
+    margin: 0 auto;
+  }
+
+  #break-detail .break-detail-info {
+    width: 100%;
+    min-width: 0;
+  }
+}
+
