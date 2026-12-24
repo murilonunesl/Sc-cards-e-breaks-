@@ -1925,3 +1925,29 @@ button:disabled {
   }
 }
 
+/* CORES DOS NÚMEROS NO PAINEL ADMINISTRATIVO */
+
+.admin-spot.paid {
+  background: #123c25 !important;
+  border: 2px solid #36c777 !important;
+  color: #9af0b7 !important;
+}
+
+.admin-spot.paid strong,
+.admin-spot.paid small {
+  color: #9af0b7 !important;
+}
+
+.admin-spot.reserved {
+  background: #3a2c10 !important;
+  border: 2px solid #d6ad57 !important;
+  color: #f5d47e !important;
+}
+
+.admin-spot.available,
+.admin-spot.free {
+  background: #171717 !important;
+  border: 1px solid #444 !important;
+  color: #f5f1e9 !important;
+}
+
