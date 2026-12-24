@@ -93,7 +93,7 @@ async function carregarBreaks() {
 
         <strong>R$ ${formatarPreco(item.price)}</strong>
 
-        <p>${item.total_spots} números disponíveis</p>
+        <p>${item.total_spots || 0} vagas • ${item.break_format === "teams" ? "Times" : item.break_format === "players" ? "Jogadores" : "Números"}</p>
 
         <button class="open-break"
           data-id="${escapar(item.id)}"
@@ -117,437 +117,1070 @@ async function carregarBreaks() {
 
 // ABRIR DETALHES DO BREAK
 
-async function abrirBreak(id, breaks) {
-  const item = breaks.find(
-    b => String(b.id) === String(id)
+async function abrirBreak(id, breaks = []) {
+  const breakSelecionado = breaks.find(
+    item => String(item.id) === String(id)
   );
 
-  if (!item) return;
+  if (!breakSelecionado) {
+    alert("Não foi possível encontrar esse break.");
+    return;
+  }
+
+  const formato = breakSelecionado.break_format || "numbers";
+
+  const nomesFormatos = {
+    numbers: "Por números",
+    teams: "Por times",
+    players: "Por jogadores"
+  };
 
   lista.hidden = true;
   detalhe.hidden = false;
   document.body.classList.add("break-open");
 
-  detalhe.scrollTop = 0;
-
-  const imagem = item.image_url
-    ? `<img src="${escapar(item.image_url)}"
-        alt="Caixas do break"
-        class="break-product-image">`
-    : `<div class="image-placeholder">
-        Imagem das caixas em breve
-       </div>`;
-
   conteudo.innerHTML = `
-    <div class="break-top">
-      <div class="break-navigation">
-        <button id="go-home" type="button">
-          ← INÍCIO
-        </button>
-
-        <button id="back-to-breaks" type="button">
-          ← VOLTAR AOS BREAKS
-        </button>
-      </div>
+    <div class="break-loading">
+      Carregando informações do break...
     </div>
-
-    <div class="break-product-section">
-      ${imagem}
-
-      <div class="break-info">
-        <span class="eyebrow">
-          SC CARDS & BREAKS
-        </span>
-
-        <h2>${escapar(item.title)}</h2>
-
-        <p>${escapar(item.description)}</p>
-
-        <div class="break-price">
-          R$ ${formatarPreco(item.price)}
-        </div>
-
-        <p>${item.total_spots} números disponíveis</p>
-
-        <a class="outline-button"
-           href="${escapar(item.checklist_url || "#")}"
-           target="_blank"
-           rel="noopener">
-          VER CHECKLIST
-        </a>
-      </div>
-    </div>
-
-    <section class="break-how">
-      <span class="eyebrow">
-        ENTENDA O PROCESSO
-      </span>
-
-      <h3>Como funciona o break?</h3>
-
-      <p>
-        Cada número recebe dois times sorteados:
-        um do Pote A e outro do Pote B.
-        Assim, você participa com duas equipes!
-      </p>
-    </section>
-
-    <div class="pots-container">
-      <section class="pot-card">
-        <span class="eyebrow">
-          PRIMEIRO SORTEIO
-        </span>
-
-        <h3>POTE A</h3>
-
-        <ul>
-          ${poteA.map(t =>
-            `<li>${escapar(t)}</li>`
-          ).join("")}
-        </ul>
-      </section>
-
-      <section class="pot-card">
-        <span class="eyebrow">
-          SEGUNDO SORTEIO
-        </span>
-
-        <h3>POTE B</h3>
-
-        <ul>
-          ${poteB.map(t =>
-            `<li>${escapar(t)}</li>`
-          ).join("")}
-        </ul>
-      </section>
-    </div>
-
-    <section class="spots-section">
-      <span class="eyebrow">
-        GARANTA SUA PARTICIPAÇÃO
-      </span>
-
-      <h3>Escolha seu número</h3>
-
-      <div class="spots-legend">
-        <span>🟢 Livre</span>
-        <span>🟡 Reservado</span>
-        <span>⚫ Pago</span>
-      </div>
-
-      <div id="spots-grid">
-        Carregando números...
-      </div>
-    </section>
-
-    <section class="related-section">
-      <span class="eyebrow">
-        CONTINUE EXPLORANDO
-      </span>
-
-      <h3>Você também pode gostar</h3>
-
-      <div id="related-products">
-        Carregando produtos...
-      </div>
-    </section>
   `;
 
-  document.getElementById("go-home")
-    .addEventListener("click", () => {
-      fecharBreak("inicio");
-    });
+  try {
+    const { data: vagas, error } = await cliente
+      .from("break_spots")
+      .select(
+        "id, break_id, spot_number, slot_label, slot_price, status"
+      )
+      .eq("break_id", id)
+      .order("spot_number", { ascending: true });
 
-  document.getElementById("back-to-breaks")
-    .addEventListener("click", () => {
-      fecharBreak("breaks");
-    });
+    if (error) throw error;
 
-  const { data: spots, error } = await cliente
-    .from("break_spots")
-    .select("id,break_id,spot_number,status")
-    .eq("break_id", id)
-    .order("spot_number");
+    const listaVagas = vagas || [];
 
-  const grade = document.getElementById("spots-grid");
+    const totalVagas = listaVagas.length;
+    const disponiveis = listaVagas.filter(
+      vaga => vaga.status === "free"
+    ).length;
 
-  if (error) {
-    grade.textContent =
-      "Não foi possível carregar os números.";
-  } else {
-    grade.innerHTML = (spots || []).map(vaga => {
-      const status = vaga.status === "paid"
-        ? "Pago"
-        : vaga.status === "reserved"
-          ? "Reservado"
-          : "Livre";
-
-      const classe = vaga.status === "paid"
-        ? "paid"
-        : vaga.status === "reserved"
-          ? "reserved"
-          : "free";
-
-      return `
-        <div class="spot-item ${classe}">
-          <strong>${escapar(vaga.spot_number)}</strong>
-          <span>${status}</span>
+    const imagem = breakSelecionado.image_url
+      ? `
+        <img
+          src="${escapar(breakSelecionado.image_url)}"
+          alt="Imagem do break"
+          class="break-detail-image"
+        >
+      `
+      : `
+        <div class="image-placeholder">
+          Imagem em breve
         </div>
       `;
+
+    const descricao = escapar(
+      breakSelecionado.description || ""
+    ).replace(/\n/g, "<br>");
+
+    const linkChecklist = breakSelecionado.checklist_url
+      ? `
+        <a
+          href="${escapar(breakSelecionado.checklist_url)}"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="outline-button"
+        >
+          VER CHECKLIST
+        </a>
+      `
+      : "";
+
+    const cardsVagas = listaVagas.map(vaga => {
+      const nome = vaga.slot_label ||
+        `Número ${vaga.spot_number}`;
+
+      const preco = vaga.slot_price != null
+        ? Number(vaga.slot_price)
+        : Number(breakSelecionado.price || 0);
+
+      const livre = vaga.status === "free";
+
+      const statusTexto = vaga.status === "paid"
+        ? "PAGO"
+        : vaga.status === "reserved"
+          ? "RESERVADO"
+          : "DISPONÍVEL";
+
+      return `
+        <button
+          type="button"
+          class="spot-item ${escapar(vaga.status)} ${livre ? "selectable" : ""}"
+          data-spot-id="${escapar(vaga.id)}"
+          ${livre ? "" : "disabled"}
+        >
+          <span class="spot-label">
+            ${escapar(nome)}
+          </span>
+
+          <span class="spot-price">
+            R$ ${formatarPreco(preco)}
+          </span>
+
+          <small>${statusTexto}</small>
+        </button>
+      `;
     }).join("");
-  }
 
-  carregarProdutosSemelhantes(id);
-}
+    conteudo.innerHTML = `
+      <div class="break-detail-layout">
 
-// PRODUTOS SEMELHANTES
+        <div class="break-detail-visual">
+          ${imagem}
+        </div>
 
-async function carregarProdutosSemelhantes(idAtual) {
-  const area = document.getElementById(
-    "related-products"
-  );
+        <div class="break-detail-info">
+          <p class="eyebrow">
+            SC CARDS & BREAKS
+          </p>
 
-  try {
-    const {
-      data: breaks,
-      error: erroBreaks
-    } = await cliente
-      .from("breaks")
-      .select("id,title,price")
-      .eq("status", "open")
-      .neq("id", idAtual);
+          <h2>${escapar(breakSelecionado.title)}</h2>
 
-    if (erroBreaks) throw erroBreaks;
+          <p class="break-format-name">
+            ${nomesFormatos[formato] || "Por números"}
+          </p>
 
-    const {
-      data: cards,
-      error: erroCards
-    } = await cliente
-      .from("cards")
-      .select("title,price")
-      .eq("status", "published");
-
-    if (erroCards) throw erroCards;
-
-    const produtos = [
-      ...(breaks || []).map(p => ({
-        ...p,
-        tipo: "Break"
-      })),
-      ...(cards || []).map(p => ({
-        ...p,
-        tipo: "Card"
-      }))
-    ];
-
-    area.innerHTML = produtos.length
-      ? produtos.map(p => `
-          <div class="related-item">
-            <strong>${escapar(p.title)}</strong>
-            <p>
-              ${p.tipo} • R$ ${formatarPreco(p.price)}
-            </p>
+          <div class="break-description">
+            ${descricao}
           </div>
-        `).join("")
-      : "<p>Em breve teremos novos cards e breaks!</p>";
+
+          <p class="break-availability">
+            <strong>${disponiveis}</strong>
+            de ${totalVagas} vagas disponíveis
+          </p>
+
+          ${linkChecklist}
+        </div>
+      </div>
+
+      <section class="break-spots-section">
+        <h3>ESCOLHA SUA VAGA</h3>
+
+        <p>
+          Selecione uma vaga disponível para
+          adicionar ao carrinho.
+        </p>
+
+        <div class="spots-legend">
+          <span>⬛ Disponível</span>
+          <span>🟨 Reservado</span>
+          <span>🟩 Pago</span>
+        </div>
+
+        <div id="spots-grid" class="spots-grid">
+          ${cardsVagas || `
+            <p>
+              Nenhuma vaga cadastrada neste break.
+            </p>
+          `}
+        </div>
+
+        <p id="break-spot-feedback" role="status"></p>
+      </section>
+
+      <div class="break-bottom-actions">
+        <button
+          id="break-back-home"
+          type="button"
+          class="outline-button"
+        >
+          VOLTAR AO INÍCIO
+        </button>
+
+        <button
+          id="break-back-list"
+          type="button"
+          class="gold-button"
+        >
+          VOLTAR AOS BREAKS
+        </button>
+      </div>
+
+      <div id="similar-products"></div>
+    `;
+
+    // BOTÕES DE VOLTAR
+
+    document.getElementById("break-back-home")
+      ?.addEventListener("click", () => {
+        fecharBreak("inicio");
+      });
+
+    document.getElementById("break-back-list")
+      ?.addEventListener("click", () => {
+        fecharBreak("breaks");
+      });
+
+    // SELEÇÃO DE VAGAS
+
+    conteudo.querySelectorAll(
+      ".spot-item.free"
+    ).forEach(botao => {
+      botao.addEventListener("click", () => {
+        const vaga = listaVagas.find(
+          item => String(item.id) ===
+            String(botao.dataset.spotId)
+        );
+
+        if (!vaga) return;
+
+        const nome = vaga.slot_label ||
+          `Número ${vaga.spot_number}`;
+
+        const preco = vaga.slot_price != null
+          ? Number(vaga.slot_price)
+          : Number(breakSelecionado.price || 0);
+
+        adicionarVagaAoCarrinho({
+          id: vaga.id,
+          break_id: id,
+          titulo: breakSelecionado.title,
+          nome: nome,
+          preco: preco
+        });
+      });
+    });
+
+    // PRODUTOS SEMELHANTES
+
+    if (typeof carregarProdutosSemelhantes === "function") {
+      carregarProdutosSemelhantes(id);
+    }
 
   } catch (erro) {
-    area.textContent =
-      "Não foi possível carregar os produtos.";
+    console.error("Erro ao abrir break:", erro);
 
-    console.error("Erro nos produtos:", erro);
+    conteudo.innerHTML = `
+      <p>
+        Não foi possível carregar as vagas.
+      </p>
+      <p>${escapar(erro.message)}</p>
+    `;
   }
 }
 
-// LOGIN E ADMINISTRAÇÃO
+// BOTÃO SUPERIOR DE VOLTAR
+
+document.getElementById("back-to-breaks")
+  ?.addEventListener("click", () => {
+    fecharBreak("breaks");
+  });
+
+// ==========================================
+// PRODUTOS SEMELHANTES
+// ==========================================
+
+async function carregarProdutosSemelhantes(breakAtualId) {
+  const area = document.getElementById("similar-products");
+
+  if (!area) return;
+
+  try {
+    const { data, error } = await cliente
+      .from("breaks")
+      .select("id, title, image_url, price, break_format")
+      .eq("status", "open")
+      .neq("id", breakAtualId)
+      .limit(4);
+
+    if (error) throw error;
+
+    if (!data || data.length === 0) {
+      area.innerHTML = "";
+      return;
+    }
+
+    area.innerHTML = `
+      <section class="similar-section">
+        <p class="eyebrow">CONTINUE EXPLORANDO</p>
+        <h3>OUTROS <em>BREAKS</em></h3>
+
+        <div class="similar-grid">
+          ${data.map(item => `
+            <article class="break-card similar-card">
+              ${
+                item.image_url
+                  ? `
+                    <img
+                      src="${escapar(item.image_url)}"
+                      alt="${escapar(item.title)}"
+                      loading="lazy"
+                    >
+                  `
+                  : `
+                    <div class="image-placeholder">
+                      Imagem em breve
+                    </div>
+                  `
+              }
+
+              <h4>${escapar(item.title)}</h4>
+
+              <strong>
+                R$ ${formatarPreco(item.price)}
+              </strong>
+
+              <button
+                type="button"
+                class="similar-open-break"
+                data-id="${escapar(item.id)}"
+              >
+                VER BREAK
+              </button>
+            </article>
+          `).join("")}
+        </div>
+      </section>
+    `;
+
+    area.querySelectorAll(".similar-open-break")
+      .forEach(botao => {
+        botao.addEventListener("click", async () => {
+          const id = botao.dataset.id;
+
+          const { data: novoBreak, error: erro } =
+            await cliente
+              .from("breaks")
+              .select("*")
+              .eq("id", id)
+              .eq("status", "open")
+              .single();
+
+          if (erro || !novoBreak) {
+            alert("Não foi possível abrir esse break.");
+            return;
+          }
+
+          await abrirBreak(id, [novoBreak]);
+
+          detalhe.scrollIntoView({
+            behavior: "smooth",
+            block: "start"
+          });
+        });
+      });
+
+  } catch (erro) {
+    console.error(
+      "Erro ao carregar produtos semelhantes:",
+      erro
+    );
+  }
+}
+
+// ==========================================
+// SISTEMA DE LOGIN E CADASTRO
+// ==========================================
+
 const authPanel = document.getElementById("auth-panel");
 const signupPanel = document.getElementById("signup-panel");
 const adminPanel = document.getElementById("admin-panel");
-const loginButton = document.getElementById("loginButton");
-const authMessage = document.getElementById("auth-message");
 const accountPanel = document.getElementById("account-panel");
 
-let adminSelectedSpot = null;
-let recoveryMode = false;
+const loginButton = document.getElementById("loginButton");
+const authMessage = document.getElementById("auth-message");
+const signupMessage = document.getElementById("signup-message");
 
-function mostrarTela(painel) {
-  [
+let usuarioAtual = null;
+let usuarioAdministrador = false;
+
+// MOSTRAR TELA ESPECÍFICA
+
+function mostrarTela(tela) {
+  const telas = [
     authPanel,
-    signupPanel,
-    document.getElementById("reset-password-panel")
-  ].forEach(el => {
-    el.hidden = el !== painel;
+    signupPanel
+  ];
+
+  telas.forEach(item => {
+    if (item) item.hidden = true;
   });
+
+  if (tela) {
+    tela.hidden = false;
+
+    window.scrollTo({
+      top: 0,
+      behavior: "smooth"
+    });
+  }
 }
 
-loginButton.addEventListener("click", () => {
+// ABRIR LOGIN
+
+loginButton?.addEventListener("click", () => {
+  if (usuarioAtual) {
+    if (accountPanel) {
+      accountPanel.hidden = !accountPanel.hidden;
+    }
+    return;
+  }
+
   mostrarTela(authPanel);
 });
 
+// FECHAR LOGIN
+
 document.getElementById("auth-close")
-  .addEventListener("click", () => {
-    authPanel.hidden = true;
+  ?.addEventListener("click", () => {
+    mostrarTela(null);
   });
 
+// ABRIR CADASTRO
+
 document.getElementById("register-submit")
-  .addEventListener("click", () => {
+  ?.addEventListener("click", () => {
     mostrarTela(signupPanel);
   });
 
+// VOLTAR AO LOGIN
+
 document.getElementById("signup-back")
-  .addEventListener("click", () => {
+  ?.addEventListener("click", () => {
     mostrarTela(authPanel);
   });
 
-// CADASTRO
+// ENTRAR NA CONTA
+
+document.getElementById("login-submit")
+  ?.addEventListener("click", async () => {
+    const email = document
+      .getElementById("auth-email")
+      ?.value.trim();
+
+    const senha = document
+      .getElementById("auth-password")
+      ?.value;
+
+    if (!email || !senha) {
+      authMessage.textContent =
+        "Preencha seu e-mail e sua senha.";
+      return;
+    }
+
+    authMessage.textContent = "Entrando...";
+
+    const { error } = await cliente.auth
+      .signInWithPassword({
+        email,
+        password: senha
+      });
+
+    if (error) {
+      authMessage.textContent =
+        "Não foi possível entrar: " + error.message;
+      return;
+    }
+
+    authMessage.textContent = "";
+    mostrarTela(null);
+
+    await atualizarSessao();
+  });
+
+// CRIAR CONTA
+
 document.getElementById("signup-submit")
-  .addEventListener("click", async () => {
-    const email = document.getElementById(
-      "signup-email"
-    ).value.trim();
+  ?.addEventListener("click", async () => {
+    const email = document
+      .getElementById("signup-email")
+      ?.value.trim();
 
-    const password = document.getElementById(
-      "signup-password"
-    ).value;
+    const senha = document
+      .getElementById("signup-password")
+      ?.value;
 
-    const confirm = document.getElementById(
-      "signup-confirm"
-    ).value;
+    const confirmar = document
+      .getElementById("signup-confirm")
+      ?.value;
 
-    const msg = document.getElementById(
-      "signup-message"
-    );
-
-    if (!email || !email.includes("@")) {
-      msg.textContent = "Informe um e-mail válido.";
+    if (!email || !senha || !confirmar) {
+      signupMessage.textContent =
+        "Preencha todos os campos.";
       return;
     }
 
-    if (password.length < 6) {
-      msg.textContent =
-        "A senha precisa ter pelo menos 6 caracteres.";
+    if (senha.length < 6) {
+      signupMessage.textContent =
+        "A senha deve ter pelo menos 6 caracteres.";
       return;
     }
 
-    if (password !== confirm) {
-      msg.textContent = "As senhas não coincidem.";
+    if (senha !== confirmar) {
+      signupMessage.textContent =
+        "As senhas não são iguais.";
       return;
     }
 
-    msg.textContent = "Criando conta...";
+    signupMessage.textContent =
+      "Criando sua conta...";
 
     const { error } = await cliente.auth.signUp({
       email,
-      password,
-      options: {
-        emailRedirectTo:
-          window.location.origin + window.location.pathname
-      }
+      password: senha
     });
 
-    msg.textContent = error
-      ? "Erro: " + error.message
-      : "Cadastro enviado! Confira seu e-mail para confirmar a conta.";
+    if (error) {
+      signupMessage.textContent =
+        "Erro no cadastro: " + error.message;
+      return;
+    }
+
+    signupMessage.textContent =
+      "Conta criada! Confira seu e-mail para confirmar o cadastro.";
   });
 
-// IDENTIFICAR SESSÃO
+// ==========================================
+// SESSÃO DO USUÁRIO
+// ==========================================
+
 async function atualizarSessao() {
-  const { data: { session } } =
-    await cliente.auth.getSession();
+  try {
+    const { data, error } =
+      await cliente.auth.getSession();
 
-  if (!session) {
-    accountPanel.hidden = true;
-    adminPanel.hidden = true;
-    loginButton.textContent = "Entrar";
-    return;
-  }
+    if (error) throw error;
 
-  loginButton.textContent = "Minha conta";
+    const sessao = data.session;
 
-  document.getElementById(
-    "account-email"
-  ).textContent = session.user.email || "";
+    usuarioAtual = sessao?.user || null;
+    usuarioAdministrador = false;
 
-  const { data: admin, error } =
-    await cliente.rpc("is_admin");
+    if (!usuarioAtual) {
+      if (loginButton) {
+        loginButton.textContent = "Entrar";
+      }
 
-  if (!error && admin === true) {
-    accountPanel.hidden = true;
-    adminPanel.hidden = false;
-    await carregarPainelAdmin();
-  } else {
-    accountPanel.hidden = false;
-    adminPanel.hidden = true;
+      if (accountPanel) {
+        accountPanel.hidden = true;
+      }
+
+      if (adminPanel) {
+        adminPanel.hidden = true;
+      }
+
+      return;
+    }
+
+    if (loginButton) {
+      loginButton.textContent = "Minha conta";
+    }
+
+    const emailConta =
+      document.getElementById("account-email");
+
+    if (emailConta) {
+      emailConta.textContent =
+        usuarioAtual.email || "";
+    }
+
+    // VERIFICAR PERMISSÃO DE ADMINISTRADOR
+
+    const { data: admin, error: erroAdmin } =
+      await cliente.rpc("is_admin");
+
+    if (erroAdmin) {
+      console.error(
+        "Erro ao verificar administrador:",
+        erroAdmin
+      );
+    } else {
+      usuarioAdministrador = admin === true;
+    }
+
+    if (adminPanel) {
+      adminPanel.hidden = !usuarioAdministrador;
+    }
+
+    if (usuarioAdministrador) {
+      if (typeof carregarPainelAdmin === "function") {
+        await carregarPainelAdmin();
+      }
+    }
+
+  } catch (erro) {
+    console.error(
+      "Erro ao atualizar sessão:",
+      erro
+    );
   }
 }
 
-// ENTRAR NA CONTA
-async function entrarNaConta() {
-  const email = document.getElementById(
-    "auth-email"
-  ).value.trim();
+// ==========================================
+// SAIR DA CONTA
+// ==========================================
 
-  const password = document.getElementById(
-    "auth-password"
-  ).value;
-
-  authMessage.textContent = "Verificando acesso...";
-
-  const { error } =
-    await cliente.auth.signInWithPassword({
-      email,
-      password
-    });
+async function sairDaConta() {
+  const { error } = await cliente.auth.signOut();
 
   if (error) {
-    authMessage.textContent =
-      "Erro: " + error.message;
+    alert("Não foi possível sair da conta.");
+    console.error(error);
     return;
   }
 
-  authPanel.hidden = true;
-  await atualizarSessao();
-}
+  usuarioAtual = null;
+  usuarioAdministrador = false;
 
-document.getElementById("login-submit")
-  .addEventListener("click", entrarNaConta);
+  if (accountPanel) {
+    accountPanel.hidden = true;
+  }
 
-// SAIR DA CONTA
-async function sairDaConta() {
-  await cliente.auth.signOut();
+  if (adminPanel) {
+    adminPanel.hidden = true;
+  }
+
+  mostrarTela(null);
   await atualizarSessao();
 }
 
 document.getElementById("account-logout")
-  .addEventListener("click", sairDaConta);
+  ?.addEventListener("click", sairDaConta);
 
-// ABAS DO PAINEL
-document.querySelectorAll(".admin-tab").forEach(botao => {
-  botao.addEventListener("click", () => {
-    document.querySelectorAll(".admin-tab").forEach(b => {
-      b.classList.remove("active");
-    });
+document.getElementById("admin-logout")
+  ?.addEventListener("click", sairDaConta);
 
-    document.querySelectorAll(".admin-view").forEach(view => {
-      view.hidden = true;
-    });
+// ==========================================
+// ATUALIZAÇÃO AUTOMÁTICA DO LOGIN
+// ==========================================
 
-    botao.classList.add("active");
-
-    const view = document.getElementById(
-      "admin-" + botao.dataset.view + "-view"
-    );
-
-    if (view) view.hidden = false;
-  });
+cliente.auth.onAuthStateChange(() => {
+  setTimeout(() => {
+    atualizarSessao();
+  }, 0);
 });
 
-// CARREGAR BREAKS NO PAINEL
+// ==========================================
+// ABAS DO PAINEL ADMINISTRATIVO
+// ==========================================
+
+document.querySelectorAll(".admin-tab")
+  .forEach(botao => {
+    botao.addEventListener("click", () => {
+      if (!usuarioAdministrador) return;
+
+      const aba = botao.dataset.view;
+
+      document.querySelectorAll(".admin-tab")
+        .forEach(item => {
+          item.classList.remove("active");
+        });
+
+      botao.classList.add("active");
+
+      document.querySelectorAll(".admin-view")
+        .forEach(item => {
+          item.hidden = true;
+        });
+
+      const painel = document.getElementById(
+        `admin-${aba}-view`
+      );
+
+      if (painel) {
+        painel.hidden = false;
+      }
+
+      if (aba === "breaks") {
+        carregarPainelAdmin();
+      }
+
+      if (aba === "reservations") {
+        carregarNumerosAdmin();
+      }
+
+      if (
+        aba === "cards" &&
+        typeof carregarCardsAdmin === "function"
+      ) {
+        carregarCardsAdmin();
+      }
+    });
+  });
+
+// ==========================================
+// INICIAR A LOJA
+// ==========================================
+
+carregarBreaks();
+atualizarSessao();
+
+// ==========================================
+// ADMINISTRAÇÃO DOS BREAKS
+// ==========================================
+
+const formBreak = document.getElementById("admin-break-form");
+const adminBreaksList = document.getElementById("admin-breaks-list");
+const adminBreakMessage = document.getElementById("admin-break-message");
+const breakSlotsEditor = document.getElementById("break-slots-editor");
+const breakSlotsMessage = document.getElementById("break-slots-message");
+
+let vagasPersonalizadas = [];
+
+// ==========================================
+// GERAR VAGAS PERSONALIZADAS
+// ==========================================
+
+function gerarVagasPersonalizadas() {
+  const quantidade = Number(
+    document.getElementById("break-total").value
+  );
+
+  const formato =
+    document.getElementById("break-format").value;
+
+  const precoPadrao = Number(
+    document.getElementById("break-price").value
+  );
+
+  if (
+    !Number.isInteger(quantidade) ||
+    quantidade < 1 ||
+    quantidade > 200
+  ) {
+    breakSlotsMessage.textContent =
+      "Informe uma quantidade entre 1 e 200 vagas.";
+    return;
+  }
+
+  if (
+    !Number.isFinite(precoPadrao) ||
+    precoPadrao < 0
+  ) {
+    breakSlotsMessage.textContent =
+      "Informe um preço válido.";
+    return;
+  }
+
+  vagasPersonalizadas = Array.from(
+    { length: quantidade },
+    (_, indice) => ({
+      label: formato === "numbers"
+        ? `Número ${indice + 1}`
+        : "",
+      price: precoPadrao
+    })
+  );
+
+  breakSlotsEditor.innerHTML =
+    vagasPersonalizadas.map((vaga, indice) => `
+      <div class="break-slot-row">
+        <span class="break-slot-number">
+          VAGA ${indice + 1}
+        </span>
+
+        <div>
+          <label for="slot-label-${indice}">
+            ${formato === "teams"
+              ? "Time"
+              : formato === "players"
+                ? "Jogador"
+                : "Número"}
+          </label>
+
+          <input
+            id="slot-label-${indice}"
+            class="custom-slot-label"
+            data-index="${indice}"
+            type="text"
+            value="${escapar(vaga.label)}"
+            placeholder="${formato === "teams"
+              ? "Ex.: Real Madrid"
+              : formato === "players"
+                ? "Ex.: Lionel Messi"
+                : `Número ${indice + 1}`}"
+          >
+        </div>
+
+        <div>
+          <label for="slot-price-${indice}">
+            Preço (R$)
+          </label>
+
+          <input
+            id="slot-price-${indice}"
+            class="custom-slot-price"
+            data-index="${indice}"
+            type="number"
+            min="0"
+            step="0.01"
+            value="${vaga.price.toFixed(2)}"
+          >
+        </div>
+      </div>
+    `).join("");
+
+  breakSlotsMessage.textContent =
+    `${quantidade} vagas geradas. Confira os nomes e preços.`;
+}
+
+document.getElementById("break-generate-slots")
+  ?.addEventListener("click", gerarVagasPersonalizadas);
+
+// ==========================================
+// LER VAGAS DO FORMULÁRIO
+// ==========================================
+
+function lerVagasPersonalizadas() {
+  const linhas = [
+    ...breakSlotsEditor.querySelectorAll(
+      ".break-slot-row"
+    )
+  ];
+
+  return linhas.map((linha, indice) => {
+    const label = linha.querySelector(
+      ".custom-slot-label"
+    )?.value.trim();
+
+    const precoTexto = linha.querySelector(
+      ".custom-slot-price"
+    )?.value;
+
+    const preco = Number(precoTexto);
+
+    if (!label) {
+      throw new Error(
+        `Preencha o nome da vaga ${indice + 1}.`
+      );
+    }
+
+    if (
+      precoTexto === "" ||
+      !Number.isFinite(preco) ||
+      preco < 0
+    ) {
+      throw new Error(
+        `Informe um preço válido para a vaga ${indice + 1}.`
+      );
+    }
+
+    return {
+      label,
+      price: preco
+    };
+  });
+}
+
+// ==========================================
+// NOVO BREAK
+// ==========================================
+
+document.getElementById("admin-new-break")
+  ?.addEventListener("click", () => {
+    formBreak.reset();
+
+    document.getElementById("break-edit-id").value = "";
+    document.getElementById("break-total").value = "15";
+    document.getElementById("break-format").value = "numbers";
+
+    vagasPersonalizadas = [];
+    breakSlotsEditor.innerHTML = "";
+    breakSlotsMessage.textContent = "";
+
+    formBreak.hidden = false;
+
+    formBreak.scrollIntoView({
+      behavior: "smooth",
+      block: "start"
+    });
+  });
+
+// ==========================================
+// CANCELAR EDIÇÃO
+// ==========================================
+
+document.getElementById("admin-cancel-break")
+  ?.addEventListener("click", () => {
+    formBreak.hidden = true;
+    formBreak.reset();
+
+    vagasPersonalizadas = [];
+    breakSlotsEditor.innerHTML = "";
+    breakSlotsMessage.textContent = "";
+  });
+
+// ==========================================
+// SALVAR BREAK NO SUPABASE
+// ==========================================
+
+formBreak?.addEventListener("submit", async evento => {
+  evento.preventDefault();
+
+  if (!usuarioAdministrador) {
+    adminBreakMessage.textContent =
+      "Você não tem permissão para salvar breaks.";
+    return;
+  }
+
+  const idEdicao = document
+    .getElementById("break-edit-id").value;
+
+  const titulo = document
+    .getElementById("break-title").value.trim();
+
+  const descricao = document
+    .getElementById("break-description").value.trim();
+
+  const preco = Number(
+    document.getElementById("break-price").value
+  );
+
+  const formato = document
+    .getElementById("break-format").value;
+
+  const quantidade = Number(
+    document.getElementById("break-total").value
+  );
+
+  const imagem = document
+    .getElementById("break-image").value.trim();
+
+  const checklist = document
+    .getElementById("break-checklist").value.trim();
+
+  const status = document
+    .getElementById("break-status").value;
+
+  if (!titulo) {
+    adminBreakMessage.textContent =
+      "Informe o título do break.";
+    return;
+  }
+
+  if (
+    !Number.isFinite(preco) ||
+    preco < 0 ||
+    !Number.isInteger(quantidade) ||
+    quantidade < 1 ||
+    quantidade > 200
+  ) {
+    adminBreakMessage.textContent =
+      "Confira o preço e a quantidade de vagas.";
+    return;
+  }
+
+  if (!["numbers", "teams", "players"].includes(formato)) {
+    adminBreakMessage.textContent =
+      "Selecione um formato válido.";
+    return;
+  }
+
+  const botaoSalvar = formBreak.querySelector(
+    'button[type="submit"]'
+  );
+
+  botaoSalvar.disabled = true;
+  adminBreakMessage.textContent = "Salvando break...";
+
+  try {
+    const dadosBreak = {
+      title: titulo,
+      description: descricao,
+      price: preco,
+      image_url: imagem || null,
+      checklist_url: checklist || null,
+      break_format: formato,
+      status
+    };
+
+    if (idEdicao) {
+      // Na edição, preservamos as vagas já cadastradas.
+      const { error } = await cliente
+        .from("breaks")
+        .update(dadosBreak)
+        .eq("id", idEdicao);
+
+      if (error) throw error;
+
+      adminBreakMessage.textContent =
+        "Break atualizado! As vagas existentes foram preservadas.";
+
+    } else {
+      const vagas = lerVagasPersonalizadas();
+
+      if (vagas.length !== quantidade) {
+        throw new Error(
+          "Clique em GERAR VAGAS e confira todas as vagas antes de salvar."
+        );
+      }
+
+      // Criamos fechado até todas as vagas existirem.
+      const { data: novoBreak, error: erroCriacao } =
+        await cliente
+          .from("breaks")
+          .insert({
+            ...dadosBreak,
+            total_spots: quantidade,
+            status: "closed"
+          })
+          .select("id")
+          .single();
+
+      if (erroCriacao) throw erroCriacao;
+
+      // Função administrativa do Supabase.
+      const { error: erroVagas } = await cliente.rpc(
+        "sc_admin_create_spots",
+        {
+          p_break_id: novoBreak.id,
+          p_slots: vagas
+        }
+      );
+
+      if (erroVagas) {
+        throw new Error(
+          "O break foi criado fechado, mas não foi possível gerar as vagas: " +
+          erroVagas.message
+        );
+      }
+
+      if (status === "open") {
+        const { error: erroAbertura } = await cliente
+          .from("breaks")
+          .update({ status: "open" })
+          .eq("id", novoBreak.id);
+
+        if (erroAbertura) throw erroAbertura;
+      }
+
+      adminBreakMessage.textContent =
+        "Break criado com todas as vagas!";
+    }
+
+    formBreak.hidden = true;
+    formBreak.reset();
+
+    breakSlotsEditor.innerHTML = "";
+    breakSlotsMessage.textContent = "";
+    vagasPersonalizadas = [];
+
+    await carregarPainelAdmin();
+    await carregarBreaks();
+
+  } catch (erro) {
+    console.error("Erro ao salvar break:", erro);
+    adminBreakMessage.textContent = erro.message;
+
+  } finally {
+    botaoSalvar.disabled = false;
+  }
+});
+
+// ==========================================
+// LISTAR BREAKS NO PAINEL ADMINISTRATIVO
+// ==========================================
+
 async function carregarPainelAdmin() {
-  const { data, error } = await cliente
-    .from("breaks")
-    .select("id,title,status")
-    .order("created_at", { ascending: false });
+  if (!usuarioAdministrador) return;
 
   const listaAdmin = document.getElementById(
     "admin-breaks-list"
@@ -557,727 +1190,267 @@ async function carregarPainelAdmin() {
     "admin-break-select"
   );
 
+  if (listaAdmin) {
+    listaAdmin.textContent = "Carregando breaks...";
+  }
+
+  const { data, error } = await cliente
+    .from("breaks")
+    .select("*")
+    .order("created_at", { ascending: false });
+
   if (error) {
-    listaAdmin.textContent =
-      "Erro: " + error.message;
+    console.error(error);
+
+    if (listaAdmin) {
+      listaAdmin.textContent =
+        "Erro ao carregar breaks: " + error.message;
+    }
+
     return;
   }
 
-  seletor.innerHTML =
-    '<option value="">Selecione um break</option>';
+  const breaks = data || [];
 
-  (data || []).forEach(item => {
-    const opcao = document.createElement("option");
+  if (listaAdmin) {
+    listaAdmin.innerHTML = breaks.length
+      ? breaks.map(item => `
+          <div class="admin-break-item">
+            <div>
+              <strong>${escapar(item.title)}</strong>
 
-    opcao.value = item.id;
-    opcao.textContent = item.title;
+              <p>
+                ${item.total_spots || 0} vagas
+                • R$ ${formatarPreco(item.price)}
+              </p>
 
-    seletor.appendChild(opcao);
-  });
+              <small>
+                ${item.status === "open"
+                  ? "ABERTO"
+                  : "FECHADO"}
+              </small>
+            </div>
 
-  listaAdmin.innerHTML = (data || []).map(item => `
-    <div class="admin-break-item">
-      <strong>${escapar(item.title)}</strong>
-      <span>${escapar(item.status)}</span>
-    </div>
-  `).join("");
+            <button
+              type="button"
+              class="admin-edit-break"
+              data-id="${escapar(item.id)}"
+            >
+              EDITAR
+            </button>
+          </div>
+        `).join("")
+      : "<p>Nenhum break cadastrado.</p>";
+
+    listaAdmin.querySelectorAll(".admin-edit-break")
+      .forEach(botao => {
+        botao.addEventListener("click", () => {
+          const item = breaks.find(
+            breakItem => String(breakItem.id) ===
+              String(botao.dataset.id)
+          );
+
+          if (!item) return;
+
+          document.getElementById("break-edit-id").value =
+            item.id;
+
+          document.getElementById("break-title").value =
+            item.title || "";
+
+          document.getElementById("break-description").value =
+            item.description || "";
+
+          document.getElementById("break-price").value =
+            item.price ?? 0;
+
+          document.getElementById("break-format").value =
+            item.break_format || "numbers";
+
+          document.getElementById("break-total").value =
+            item.total_spots || 1;
+
+          document.getElementById("break-image").value =
+            item.image_url || "";
+
+          document.getElementById("break-checklist").value =
+            item.checklist_url || "";
+
+          document.getElementById("break-status").value =
+            item.status || "closed";
+
+          breakSlotsEditor.innerHTML = "";
+          breakSlotsMessage.textContent =
+            "As vagas existentes são preservadas ao editar este break.";
+
+          formBreak.hidden = false;
+
+          formBreak.scrollIntoView({
+            behavior: "smooth",
+            block: "start"
+          });
+        });
+      });
+  }
+
+  if (seletor) {
+    const selecionado = seletor.value;
+
+    seletor.innerHTML = `
+      <option value="">
+        Selecione um break
+      </option>
+      ${breaks.map(item => `
+        <option value="${escapar(item.id)}">
+          ${escapar(item.title)}
+        </option>
+      `).join("")}
+    `;
+
+    if (breaks.some(item => item.id === selecionado)) {
+      seletor.value = selecionado;
+    }
+  }
 }
 
-// CARREGAR NÚMEROS DO ADMIN
+// ==========================================
+// GERENCIAMENTO DE RESERVAS
+// ==========================================
+
+const adminBreakSelect = document.getElementById(
+  "admin-break-select"
+);
+
+const adminSpotsGrid = document.getElementById(
+  "admin-spots-grid"
+);
+
+const adminReservationEditor = document.getElementById(
+  "admin-reservation-editor"
+);
+
+const adminFeedback = document.getElementById(
+  "admin-feedback"
+);
+
+let vagaAdminSelecionada = null;
+
 async function carregarNumerosAdmin() {
-  const seletor = document.getElementById(
-    "admin-break-select"
-  );
+  if (!usuarioAdministrador) return;
 
-  const grade = document.getElementById(
-    "admin-spots-grid"
-  );
+  const breakId = adminBreakSelect?.value;
 
-  if (!seletor || !grade) return;
+  vagaAdminSelecionada = null;
 
-  const breakId = seletor.value;
+  if (adminReservationEditor) {
+    adminReservationEditor.hidden = true;
+  }
 
   if (!breakId) {
-    grade.textContent = "Selecione um break.";
+    adminSpotsGrid.textContent =
+      "Selecione um break para visualizar as vagas.";
     return;
   }
 
-  grade.textContent = "Carregando números...";
+  adminSpotsGrid.textContent = "Carregando vagas...";
 
   const { data, error } = await cliente
     .from("break_spots")
-    .select("id,spot_number,status,reserved_name")
+    .select(
+      "id, spot_number, slot_label, slot_price, status, reserved_name"
+    )
     .eq("break_id", breakId)
-    .order("spot_number");
+    .order("spot_number", { ascending: true });
 
   if (error) {
-    grade.textContent =
-      "Erro: " + error.message;
+    adminSpotsGrid.textContent =
+      "Erro ao carregar vagas: " + error.message;
     return;
   }
 
-  grade.innerHTML = "";
+  const vagas = data || [];
 
-  (data || []).forEach(spot => {
-    const botao = document.createElement("button");
+  adminSpotsGrid.innerHTML = vagas.length
+    ? vagas.map(vaga => {
+        const nome = vaga.slot_label ||
+          `Número ${vaga.spot_number}`;
 
-    botao.type = "button";
+        const status = vaga.status === "paid"
+          ? "paid"
+          : vaga.status === "reserved"
+            ? "reserved"
+            : "free";
 
-    botao.className =
-      "admin-spot " +
-      (spot.status === "free"
-        ? "available"
-        : spot.status);
+        return `
+          <button
+            type="button"
+            class="admin-spot ${status}"
+            data-id="${escapar(vaga.id)}"
+          >
+            <span class="spot-label">
+              ${escapar(nome)}
+            </span>
 
-    const status = spot.status === "paid"
-      ? "PAGO"
-      : spot.status === "reserved"
-        ? "RESERVADO"
-        : "LIVRE";
+            <small>
+              ${status === "paid"
+                ? "PAGO"
+                : status === "reserved"
+                  ? "RESERVADO"
+                  : "LIVRE"}
+            </small>
 
-    botao.innerHTML = `
-      <strong>${escapar(spot.spot_number)}</strong>
-      <small>${status}</small>
-      <small>${escapar(spot.reserved_name || "")}</small>
-    `;
+            ${vaga.reserved_name
+              ? `<small>${escapar(vaga.reserved_name)}</small>`
+              : ""}
+          </button>
+        `;
+      }).join("")
+    : "<p>Este break ainda não tem vagas cadastradas.</p>";
 
-    botao.addEventListener("click", () => {
-      adminSelectedSpot = spot;
+  adminSpotsGrid.querySelectorAll(".admin-spot")
+    .forEach(botao => {
+      botao.addEventListener("click", () => {
+        const vaga = vagas.find(
+          item => String(item.id) ===
+            String(botao.dataset.id)
+        );
 
-      const editor = document.getElementById(
-        "admin-reservation-editor"
-      );
+        if (!vaga) return;
 
-      const titulo = document.getElementById(
-        "admin-selected-spot"
-      );
+        vagaAdminSelecionada = vaga;
 
-      const nome = document.getElementById(
-        "admin-reserved-name"
-      );
+        const nome = vaga.slot_label ||
+          `Número ${vaga.spot_number}`;
 
-      if (titulo) {
-        titulo.textContent =
-          "Número " + spot.spot_number;
-      }
+        document.getElementById(
+          "admin-selected-spot"
+        ).textContent = nome;
 
-      if (nome) {
-        nome.value = spot.reserved_name || "";
-      }
+        document.getElementById(
+          "admin-reserved-name"
+        ).value = vaga.reserved_name || "";
 
-      grade.querySelectorAll(".admin-spot")
-        .forEach(b => {
-          b.classList.remove("selected");
+        adminReservationEditor.hidden = false;
+
+        adminReservationEditor.scrollIntoView({
+          behavior: "smooth",
+          block: "nearest"
         });
-
-      botao.classList.add("selected");
-
-      if (editor) {
-        editor.hidden = false;
-      }
-    });
-
-    grade.appendChild(botao);
-  });
-}
-
-// INICIAR SITE
-carregarBreaks();
-
-// ATIVAR SELETOR
-document.getElementById("admin-break-select")
-  ?.addEventListener("change", carregarNumerosAdmin);
-
-// SAIR DO PAINEL
-document.getElementById("admin-logout")
-  ?.addEventListener("click", sairDaConta);
-
-// FORMULÁRIO DE CADASTRO DE CARDS
-const botaoNovoCard = document.getElementById("admin-new-card");
-const formularioCard = document.getElementById("admin-card-form");
-const botaoCancelarCard = document.getElementById("admin-cancel-card");
-
-if (botaoNovoCard && formularioCard && botaoCancelarCard) {
-  botaoNovoCard.addEventListener("click", () => {
-    formularioCard.removeAttribute("hidden");
-    formularioCard.style.setProperty("display", "block", "important");
-    botaoNovoCard.hidden = true;
-  });
-
-  botaoCancelarCard.addEventListener("click", () => {
-    formularioCard.setAttribute("hidden", "");
-    formularioCard.style.removeProperty("display");
-    botaoNovoCard.hidden = false;
-  });
-}
-
-// SALVAR CARD NO SUPABASE
-document.getElementById("admin-save-card")
-  ?.addEventListener("click", async () => {
-    const titulo = document.getElementById("card-title").value.trim();
-    const descricao = document.getElementById("card-description").value.trim();
-    const preco = document.getElementById("card-price").value;
-    const imagem = document.getElementById("card-image").value.trim();
-    const status = document.getElementById("card-status").value;
-    const mensagem = document.getElementById("admin-card-message");
-
-    if (!titulo || preco === "") {
-      mensagem.textContent = "Preencha o nome e o preço do card.";
-      return;
-    }
-
-    mensagem.textContent = "Salvando card...";
-
-    const { error } = await cliente.from("cards").insert({
-      title: titulo,
-      description: descricao,
-      price: Number(preco),
-      image_url: imagem || null,
-      status: status
-    });
-
-    if (error) {
-      mensagem.textContent = "Erro ao salvar: " + error.message;
-      return;
-    }
-
-    mensagem.textContent = "Card salvo com sucesso!";
-
-    document.getElementById("card-title").value = "";
-    document.getElementById("card-description").value = "";
-    document.getElementById("card-price").value = "";
-    document.getElementById("card-image").value = "";
-  });
-
-// MOSTRAR CARDS NA LOJA
-async function carregarCardsLoja() {
-  const secao = document.getElementById("cards");
-  if (!secao) return;
-
-  const area = secao.querySelector(".empty-state");
-  if (!area) return;
-
-  const { data, error } = await cliente
-    .from("cards")
-    .select("id,title,description,price,image_url")
-    .eq("status", "published")
-    .order("created_at", { ascending: false });
-
-  if (error) {
-    area.textContent = "Não foi possível carregar os cards.";
-    console.error(error);
-    return;
-  }
-
-  if (!data || data.length === 0) {
-    area.innerHTML = "<p>Em breve teremos cards disponíveis.</p>";
-    return;
-  }
-
-  area.innerHTML = `
-    <div class="cards-store-grid">
-      ${data.map(card => `
-        <article class="store-card">
-          ${card.image_url
-            ? `<img src="${escapar(card.image_url)}"
-                alt="${escapar(card.title)}"
-                loading="lazy">`
-            : `<div class="store-card-placeholder">SC CARDS</div>`}
-
-          <div class="store-card-info">
-            <h3>${escapar(card.title)}</h3>
-            <p>${escapar(card.description || "")}</p>
-            <strong>R$ ${formatarPreco(card.price)}</strong>
-            <button
-              type="button"
-              class="add-to-cart"
-              data-id="${escapar(card.id)}">
-              🛒 ADICIONAR AO CARRINHO
-            </button>
-          </div>
-        </article>
-      `).join("")}
-    </div>
-  `;
-}
-
-carregarCardsLoja();
-
-// LISTAR CARDS NO PAINEL ADMINISTRATIVO
-async function carregarCardsAdmin() {
-  const area = document.getElementById("admin-cards-list");
-  if (!area) return;
-
-  const { data, error } = await cliente
-    .from("cards")
-    .select("*")
-    .order("created_at", { ascending: false });
-
-  if (error) {
-    area.textContent = "Erro ao carregar cards: " + error.message;
-    return;
-  }
-
-  area.innerHTML = (data || []).map(card => `
-    <div class="admin-break-item">
-      <strong>${escapar(card.title)}</strong>
-      <p>R$ ${formatarPreco(card.price)}</p>
-      <span>${card.status === "sold" ? "Vendido" : "Disponível"}</span>
-      <div>
-        <button type="button" onclick="editarCard('${card.id}')">EDITAR</button>
-        <button type="button" onclick="marcarVendido('${card.id}')">VENDIDO</button>
-        <button type="button" onclick="excluirCard('${card.id}')">EXCLUIR</button>
-      </div>
-    </div>
-  `).join("");
-}
-
-// MARCAR CARD COMO VENDIDO
-async function marcarVendido(id) {
-  if (!confirm("Marcar este card como vendido?")) return;
-
-  const { error } = await cliente
-    .from("cards")
-    .update({ status: "sold" })
-    .eq("id", id);
-
-  if (error) {
-    alert("Erro: " + error.message);
-    return;
-  }
-
-  await carregarCardsAdmin();
-  await carregarCardsLoja();
-}
-
-// EXCLUIR CARD
-async function excluirCard(id) {
-  if (!confirm("Deseja excluir este card definitivamente?")) return;
-
-  const { error } = await cliente
-    .from("cards")
-    .delete()
-    .eq("id", id);
-
-  if (error) {
-    alert("Erro: " + error.message);
-    return;
-  }
-
-  await carregarCardsAdmin();
-  await carregarCardsLoja();
-}
-
-// EDITAR CARD
-async function editarCard(id) {
-  const { data: card, error } = await cliente
-    .from("cards")
-    .select("*")
-    .eq("id", id)
-    .single();
-
-  if (error) {
-    alert("Erro: " + error.message);
-    return;
-  }
-
-  document.getElementById("card-title").value = card.title || "";
-  document.getElementById("card-description").value = card.description || "";
-  document.getElementById("card-price").value = card.price;
-  document.getElementById("card-image").value = card.image_url || "";
-  document.getElementById("card-status").value = card.status;
-
-  document.getElementById("admin-card-form").hidden = false;
-  document.getElementById("admin-card-form").style.display = "block";
-}
-
-carregarCardsAdmin();
-
-// CONTROLE DE EDIÇÃO DOS CARDS
-let cardEmEdicao = null;
-
-const editarCardOriginal = editarCard;
-
-async function carregarCategoriasCard(id) {
-  const { data: card, error } = await cliente
-    .from("cards")
-    .select("sport,card_types,serial_number")
-    .eq("id", id)
-    .single();
-
-  if (error) {
-    console.error("Erro ao carregar categorias:", error);
-    return;
-  }
-
-  document.getElementById("card-sport").value =
-    card.sport || "outros";
-
-  document.getElementById("card-serial-number").value =
-    card.serial_number || "";
-
-  const tipos = card.card_types || [];
-
-  document.querySelectorAll(
-    'input[name="card-type"]'
-  ).forEach(opcao => {
-    opcao.checked = tipos.includes(opcao.value);
-  });
-}
-
-editarCard = async function(id) {
-  cardEmEdicao = id;
-  await editarCardOriginal(id);
-  await carregarCategoriasCard(id);
-};
-
-// SUBSTITUI O COMPORTAMENTO DO BOTÃO SALVAR
-const botaoSalvarEdicao = document.getElementById("admin-save-card");
-
-if (botaoSalvarEdicao) {
-  const novoBotao = botaoSalvarEdicao.cloneNode(true);
-  botaoSalvarEdicao.replaceWith(novoBotao);
-
-  novoBotao.addEventListener("click", async () => {
-    const titulo = document.getElementById("card-title").value.trim();
-    const descricao = document.getElementById("card-description").value.trim();
-    const preco = document.getElementById("card-price").value;
-    const imagem = document.getElementById("card-image").value.trim();
-    const status = document.getElementById("card-status").value;
-    const mensagem = document.getElementById("admin-card-message");
-
-    if (!titulo || preco === "") {
-      mensagem.textContent = "Preencha o nome e o preço.";
-      return;
-    }
-
-    const dados = {
-      title: titulo,
-      description: descricao,
-      price: Number(preco),
-      image_url: imagem || null,
-      status,
-
-      sport: document.getElementById("card-sport").value,
-
-      card_types: Array.from(
-        document.querySelectorAll(
-          'input[name="card-type"]:checked'
-        )
-      ).map(opcao => opcao.value),
-
-      serial_number: document
-        .getElementById("card-serial-number")
-        .value.trim() || null
-    };
-
-    mensagem.textContent = "Salvando...";
-
-    const consulta = cardEmEdicao
-      ? cliente.from("cards").update(dados).eq("id", cardEmEdicao)
-      : cliente.from("cards").insert(dados);
-
-    const { error } = await consulta;
-
-    if (error) {
-      mensagem.textContent = "Erro: " + error.message;
-      return;
-    }
-
-    mensagem.textContent = cardEmEdicao
-      ? "Card atualizado com sucesso!"
-      : "Card cadastrado com sucesso!";
-
-    cardEmEdicao = null;
-
-    document.getElementById("card-title").value = "";
-    document.getElementById("card-description").value = "";
-    document.getElementById("card-price").value = "";
-    document.getElementById("card-image").value = "";
-
-    await carregarCardsAdmin();
-    await carregarCardsLoja();
-  });
-}
-
-/* ===== BUSCA DE CARDS ===== */
-
-const buscaCards = document.getElementById("cards-search");
-
-if (buscaCards) {
-  buscaCards.addEventListener("input", () => {
-    const termo = buscaCards.value
-      .toLocaleLowerCase("pt-BR")
-      .trim();
-
-    const cards = document.querySelectorAll(
-      "#cards .store-card"
-    );
-
-    cards.forEach(card => {
-      const texto = card.textContent.toLocaleLowerCase("pt-BR");
-
-      card.hidden = !texto.includes(termo);
-    });
-  });
-}
-
-/* FILTROS DA LOJA DE CARDS */
-
-let esporteSelecionado = "todos";
-let cardsDaLoja = [];
-
-function aplicarFiltrosCards() {
-  const termo = document.getElementById("cards-search")
-    ?.value.toLocaleLowerCase("pt-BR").trim() || "";
-
-  document.querySelectorAll("#cards .store-card")
-    .forEach((elemento, indice) => {
-      const card = cardsDaLoja[indice];
-      if (!card) return;
-
-      const esporte = card.sport || "outros";
-      const correspondeEsporte =
-        esporteSelecionado === "todos" ||
-        esporte === esporteSelecionado;
-
-      const correspondeBusca =
-        `${card.title} ${card.description || ""}`
-          .toLocaleLowerCase("pt-BR")
-          .includes(termo);
-
-      elemento.style.display =
-        correspondeEsporte && correspondeBusca ? "" : "none";
+      });
     });
 }
 
-document.querySelectorAll(".cards-filters button")
-  .forEach(botao => {
-    botao.addEventListener("click", () => {
-      esporteSelecionado = botao.dataset.filter;
+adminBreakSelect?.addEventListener(
+  "change",
+  carregarNumerosAdmin
+);
 
-      document.querySelectorAll(".cards-filters button")
-        .forEach(b => b.classList.remove("active"));
+// ==========================================
+// SALVAR RESERVA OU ALTERAR STATUS
+// ==========================================
 
-      botao.classList.add("active");
-      aplicarFiltrosCards();
-    });
-  });
-
-document.getElementById("cards-search")
-  ?.addEventListener("input", aplicarFiltrosCards);
-
-const carregarCardsLojaOriginal = carregarCardsLoja;
-
-carregarCardsLoja = async function() {
-  await carregarCardsLojaOriginal();
-
-  const { data, error } = await cliente
-    .from("cards")
-    .select("id,title,description,sport")
-    .eq("status", "published")
-    .order("created_at", { ascending: false });
-
-  if (error) {
-    console.error("Erro nos filtros:", error);
-    return;
-  }
-
-  cardsDaLoja = data || [];
-  aplicarFiltrosCards();
-};
-
-carregarCardsLoja();
-
-/* MENSAGEM DE CATEGORIA VAZIA */
-
-(() => {
-  const filtroOriginal = aplicarFiltrosCards;
-
-  aplicarFiltrosCards = function() {
-    filtroOriginal();
-
-    const cards = [...document.querySelectorAll(
-      "#cards .store-card"
-    )];
-
-    const temCard = cards.some(
-      card => card.style.display !== "none"
-    );
-
-    let aviso = document.getElementById("cards-empty-message");
-
-    if (!aviso) {
-      aviso = document.createElement("div");
-      aviso.id = "cards-empty-message";
-
-      aviso.style.cssText = `
-        width: 100%;
-        text-align: center;
-        padding: 45px 20px;
-        color: #aaa49a;
-        font-size: 16px;
-        line-height: 1.8;
-      `;
-
-      aviso.innerHTML = `
-        <div style="font-size:36px">🔎</div>
-        <h3 style="color:#d6ad57">
-          Nenhum card encontrado
-        </h3>
-        <p>
-          Tente outra categoria ou veja todos
-          os cards disponíveis.
-        </p>
-      `;
-
-      const lista = document.querySelector(
-        "#cards .store-card"
-      )?.parentElement;
-
-      if (lista) lista.appendChild(aviso);
-    }
-
-    if (aviso) {
-      aviso.style.display = temCard ? "none" : "block";
-    }
-  };
-
-  aplicarFiltrosCards();
-})();
-
-/* ABRIR E FECHAR CARRINHO */
-
-(() => {
-  const botao = document.getElementById("cartButton");
-  const janela = document.getElementById("cart-overlay");
-  const fechar = document.getElementById("cart-close");
-
-  if (!botao || !janela || !fechar) {
-    console.warn("Elementos do carrinho não encontrados.");
-    return;
-  }
-
-  function abrirCarrinho() {
-    janela.hidden = false;
-    document.body.style.overflow = "hidden";
-    fechar.focus();
-  }
-
-  function fecharCarrinho() {
-    janela.hidden = true;
-    document.body.style.overflow = "";
-    botao.focus();
-  }
-
-  botao.addEventListener("click", abrirCarrinho);
-  fechar.addEventListener("click", fecharCarrinho);
-
-  janela.addEventListener("click", (evento) => {
-    if (evento.target === janela) {
-      fecharCarrinho();
-    }
-  });
-
-  document.addEventListener("keydown", (evento) => {
-    if (evento.key === "Escape" && !janela.hidden) {
-      fecharCarrinho();
-    }
-  });
-})();
-
-/* ADICIONAR CARDS AO CARRINHO */
-
-const carrinho = [];
-
-document.addEventListener("click", async (evento) => {
-  const botao = evento.target.closest(".add-to-cart");
-  if (!botao) return;
-
-  const id = botao.dataset.id;
-
-  const { data: card, error } = await cliente
-    .from("cards")
-    .select("id,title,price,image_url,status")
-    .eq("id", id)
-    .eq("status", "published")
-    .single();
-
-  if (error || !card) {
-    alert("Este card não está disponível.");
-    return;
-  }
-
-  if (carrinho.some(item => item.id === card.id)) {
-    alert("Este card já está no carrinho.");
-    return;
-  }
-
-  carrinho.push(card);
-  atualizarCarrinho();
-
-  document.getElementById("cartButton").click();
-});
-
-function atualizarCarrinho() {
-  const area = document.getElementById("cart-items");
-  const totalElemento = document.getElementById("cart-total-value");
-  const contador = document.getElementById("cartCount");
-
-  contador.textContent = carrinho.length;
-
-  const total = carrinho.reduce(
-    (soma, card) => soma + Number(card.price || 0),
-    0
-  );
-
-  totalElemento.textContent = "R$ " + formatarPreco(total);
-
-  if (carrinho.length === 0) {
-    area.innerHTML = `
-      <div class="cart-empty">
-        <span>🛒</span>
-        <h3>Seu carrinho está vazio</h3>
-        <p>Explore nossos cards disponíveis.</p>
-      </div>
-    `;
-    return;
-  }
-
-  area.innerHTML = carrinho.map(card => `
-    <div class="cart-item">
-      <strong>${escapar(card.title)}</strong>
-      <span>R$ ${formatarPreco(card.price)}</span>
-      <button type="button"
-        class="remove-from-cart"
-        data-id="${escapar(card.id)}">
-        REMOVER
-      </button>
-    </div>
-  `).join("");
-}
-
-document.addEventListener("click", (evento) => {
-  const botao = evento.target.closest(".remove-from-cart");
-  if (!botao) return;
-
-  const indice = carrinho.findIndex(
-    item => String(item.id) === botao.dataset.id
-  );
-
-  if (indice !== -1) {
-    carrinho.splice(indice, 1);
-    atualizarCarrinho();
-  }
-});
-
-/* GERENCIAMENTO DE RESERVAS */
-
-const feedbackAdmin = document.getElementById("admin-feedback");
-
-async function alterarSpot(status) {
-  if (!adminSelectedSpot) {
-    feedbackAdmin.textContent = "Selecione um número.";
+async function alterarStatusVaga(novoStatus) {
+  if (!usuarioAdministrador || !vagaAdminSelecionada) {
     return;
   }
 
@@ -1285,487 +1458,908 @@ async function alterarSpot(status) {
     "admin-reserved-name"
   ).value.trim();
 
-  if (status === "reserved" && !nome) {
-    feedbackAdmin.textContent = "Digite o nome da pessoa.";
+  if (
+    novoStatus === "reserved" &&
+    !nome
+  ) {
+    adminFeedback.textContent =
+      "Digite o nome da pessoa para reservar.";
     return;
   }
 
   const dados = {
-    status,
-    reserved_name: status === "free"
+    status: novoStatus,
+    reserved_name: novoStatus === "free"
       ? null
-      : (nome || adminSelectedSpot.reserved_name || null)
+      : nome || vagaAdminSelecionada.reserved_name || null
   };
 
-  feedbackAdmin.textContent = "Salvando alteração...";
+  adminFeedback.textContent = "Salvando alteração...";
 
   const { error } = await cliente
     .from("break_spots")
     .update(dados)
-    .eq("id", adminSelectedSpot.id);
+    .eq("id", vagaAdminSelecionada.id);
 
   if (error) {
-    feedbackAdmin.textContent = "Erro: " + error.message;
+    adminFeedback.textContent =
+      "Erro: " + error.message;
     return;
   }
 
-  feedbackAdmin.textContent = "Número atualizado com sucesso.";
-  adminSelectedSpot = null;
-
-  document.getElementById(
-    "admin-reservation-editor"
-  ).hidden = true;
+  adminFeedback.textContent =
+    novoStatus === "paid"
+      ? "Vaga marcada como paga!"
+      : novoStatus === "reserved"
+        ? "Vaga reservada com sucesso!"
+        : "Vaga liberada!";
 
   await carregarNumerosAdmin();
 }
 
 document.getElementById("admin-reserve-button")
-  .addEventListener("click", () => alterarSpot("reserved"));
+  ?.addEventListener("click", () => {
+    alterarStatusVaga("reserved");
+  });
 
 document.getElementById("admin-paid-button")
-  .addEventListener("click", () => alterarSpot("paid"));
+  ?.addEventListener("click", () => {
+    alterarStatusVaga("paid");
+  });
 
 document.getElementById("admin-release-button")
-  .addEventListener("click", () => alterarSpot("free"));
+  ?.addEventListener("click", () => {
+    alterarStatusVaga("free");
+  });
 
-/* RECUPERAÇÃO DE SENHA */
+// ==========================================
+// CARRINHO DE COMPRAS
+// ==========================================
 
-const resetPanel = document.getElementById("reset-password-panel");
-const resetMessage = document.getElementById("reset-password-message");
+const carrinho = [];
 
-function abrirTelaNovaSenha() {
-  recoveryMode = true;
-  mostrarTela(resetPanel);
-}
-
-const query = new URLSearchParams(window.location.search);
-const hash = new URLSearchParams(
-  window.location.hash.replace(/^#/, "")
+const cartOverlay = document.getElementById("cart-overlay");
+const cartItems = document.getElementById("cart-items");
+const cartCount = document.getElementById("cartCount");
+const cartTotalValue = document.getElementById(
+  "cart-total-value"
 );
 
-if (
-  query.get("type") === "recovery" ||
-  hash.get("type") === "recovery"
-) {
-  abrirTelaNovaSenha();
+// ABRIR CARRINHO
+
+function abrirCarrinho() {
+  if (cartOverlay) {
+    cartOverlay.hidden = false;
+  }
 }
 
-cliente.auth.onAuthStateChange((event) => {
-  if (event === "PASSWORD_RECOVERY") {
-    abrirTelaNovaSenha();
+// FECHAR CARRINHO
+
+function fecharCarrinho() {
+  if (cartOverlay) {
+    cartOverlay.hidden = true;
   }
-});
+}
+
+document.getElementById("cartButton")
+  ?.addEventListener("click", abrirCarrinho);
+
+document.getElementById("cart-close")
+  ?.addEventListener("click", fecharCarrinho);
+
+// ==========================================
+// ADICIONAR VAGA DE BREAK AO CARRINHO
+// ==========================================
+
+function adicionarVagaAoCarrinho(vaga) {
+  if (!usuarioAtual) {
+    alert(
+      "Entre na sua conta para adicionar uma vaga ao carrinho."
+    );
+
+    mostrarTela(authPanel);
+    return;
+  }
+
+  const jaExiste = carrinho.some(
+    item => item.tipo === "break" &&
+      String(item.id) === String(vaga.id)
+  );
+
+  if (jaExiste) {
+    alert("Essa vaga já está no seu carrinho.");
+    abrirCarrinho();
+    return;
+  }
+
+  carrinho.push({
+    tipo: "break",
+    id: vaga.id,
+    break_id: vaga.break_id,
+    titulo: vaga.titulo,
+    nome: vaga.nome,
+    preco: Number(vaga.preco),
+    quantidade: 1
+  });
+
+  atualizarCarrinho();
+  abrirCarrinho();
+}
+
+// ==========================================
+// ATUALIZAR CARRINHO
+// ==========================================
+
+function atualizarCarrinho() {
+  if (!cartItems) return;
+
+  const quantidadeTotal = carrinho.reduce(
+    (total, item) => total + item.quantidade,
+    0
+  );
+
+  const valorTotal = carrinho.reduce(
+    (total, item) =>
+      total + item.preco * item.quantidade,
+    0
+  );
+
+  if (cartCount) {
+    cartCount.textContent = quantidadeTotal;
+  }
+
+  if (cartTotalValue) {
+    cartTotalValue.textContent =
+      `R$ ${formatarPreco(valorTotal)}`;
+  }
+
+  if (!carrinho.length) {
+    cartItems.innerHTML = `
+      <div class="cart-empty">
+        <span>🛒</span>
+        <h3>Seu carrinho está vazio</h3>
+        <p>
+          Explore nossos cards e breaks disponíveis.
+        </p>
+      </div>
+    `;
+    return;
+  }
+
+  cartItems.innerHTML = carrinho.map(
+    (item, indice) => `
+      <div class="cart-item">
+        <div class="cart-item-info">
+          <strong>${escapar(item.titulo)}</strong>
+
+          <p>
+            ${item.tipo === "break"
+              ? escapar(item.nome)
+              : "Card colecionável"}
+          </p>
+
+          <span>
+            R$ ${formatarPreco(
+              item.preco * item.quantidade
+            )}
+          </span>
+        </div>
+
+        <button
+          type="button"
+          class="remove-from-cart"
+          data-index="${indice}"
+        >
+          REMOVER
+        </button>
+      </div>
+    `
+  ).join("");
+
+  cartItems.querySelectorAll(".remove-from-cart")
+    .forEach(botao => {
+      botao.addEventListener("click", () => {
+        const indice = Number(botao.dataset.index);
+
+        carrinho.splice(indice, 1);
+        atualizarCarrinho();
+      });
+    });
+}
+
+// ==========================================
+// FINALIZAÇÃO DO CARRINHO
+// ==========================================
+
+document.getElementById("cart-checkout")
+  ?.addEventListener("click", () => {
+    if (!carrinho.length) {
+      alert("Seu carrinho está vazio.");
+      return;
+    }
+
+    if (!usuarioAtual) {
+      fecharCarrinho();
+      mostrarTela(authPanel);
+      return;
+    }
+
+    alert(
+      "O pagamento pelo Mercado Pago ainda está sendo configurado. Nenhuma reserva ou cobrança foi realizada."
+    );
+  });
+
+// ==========================================
+// CATÁLOGO DE CARDS
+// ==========================================
+
+let cardsDisponiveis = [];
+let filtroCardsAtual = "todos";
+
+async function carregarCardsLoja() {
+  const secao = document.getElementById("cards");
+
+  if (!secao) return;
+
+  const { data, error } = await cliente
+    .from("cards")
+    .select("*")
+    .eq("status", "published");
+
+  if (error) {
+    console.error("Erro ao carregar cards:", error);
+    return;
+  }
+
+  cardsDisponiveis = data || [];
+  renderizarCardsLoja();
+}
+
+function renderizarCardsLoja() {
+  const secao = document.getElementById("cards");
+
+  if (!secao) return;
+
+  let grade = document.getElementById("cards-shop-grid");
+
+  if (!grade) {
+    grade = document.createElement("div");
+    grade.id = "cards-shop-grid";
+    grade.className = "cards-grid";
+    secao.appendChild(grade);
+  }
+
+  const busca = document.getElementById(
+    "cards-search"
+  )?.value.trim().toLowerCase() || "";
+
+  const filtrados = cardsDisponiveis.filter(card => {
+    const correspondeFiltro =
+      filtroCardsAtual === "todos" ||
+      card.sport === filtroCardsAtual;
+
+    const correspondeBusca =
+      String(card.title || "")
+        .toLowerCase()
+        .includes(busca);
+
+    return correspondeFiltro && correspondeBusca;
+  });
+
+  const aviso = secao.querySelector(".empty-state");
+
+  if (aviso) {
+    aviso.hidden = filtrados.length > 0;
+  }
+
+  grade.innerHTML = filtrados.map(card => `
+    <article class="shop-card">
+      ${
+        card.image_url
+          ? `
+            <img
+              src="${escapar(card.image_url)}"
+              alt="${escapar(card.title)}"
+              loading="lazy"
+            >
+          `
+          : `
+            <div class="image-placeholder">
+              Sem imagem
+            </div>
+          `
+      }
+
+      <div class="shop-card-info">
+        <h3>${escapar(card.title)}</h3>
+
+        <p>${escapar(card.description || "")}</p>
+
+        <strong>
+          R$ ${formatarPreco(card.price)}
+        </strong>
+
+        <button
+          type="button"
+          class="add-to-cart"
+          data-id="${escapar(card.id)}"
+        >
+          ADICIONAR AO CARRINHO
+        </button>
+      </div>
+    </article>
+  `).join("");
+
+  grade.querySelectorAll(".add-to-cart")
+    .forEach(botao => {
+      botao.addEventListener("click", () => {
+        const card = cardsDisponiveis.find(
+          item => String(item.id) ===
+            String(botao.dataset.id)
+        );
+
+        if (!card) return;
+
+        if (!usuarioAtual) {
+          alert(
+            "Entre na sua conta para adicionar cards ao carrinho."
+          );
+          mostrarTela(authPanel);
+          return;
+        }
+
+        const existente = carrinho.find(
+          item => item.tipo === "card" &&
+            String(item.id) === String(card.id)
+        );
+
+        if (existente) {
+          existente.quantidade += 1;
+        } else {
+          carrinho.push({
+            tipo: "card",
+            id: card.id,
+            titulo: card.title,
+            preco: Number(card.price),
+            quantidade: 1
+          });
+        }
+
+        atualizarCarrinho();
+        abrirCarrinho();
+      });
+    });
+}
+
+// ==========================================
+// BUSCA E FILTROS DOS CARDS
+// ==========================================
+
+document.getElementById("cards-search")
+  ?.addEventListener("input", renderizarCardsLoja);
+
+document.querySelectorAll(".cards-filters button")
+  .forEach(botao => {
+    botao.addEventListener("click", () => {
+      filtroCardsAtual = botao.dataset.filter;
+
+      document.querySelectorAll(
+        ".cards-filters button"
+      ).forEach(item => {
+        item.classList.remove("active");
+      });
+
+      botao.classList.add("active");
+      renderizarCardsLoja();
+    });
+  });
+
+// CARREGAR CARDS DA LOJA
+
+carregarCardsLoja();
+atualizarCarrinho();
+
+// ==========================================
+// PAINEL ADMINISTRATIVO — CARDS
+// ==========================================
+
+const adminCardForm = document.getElementById(
+  "admin-card-form"
+);
+
+const adminCardsList = document.getElementById(
+  "admin-cards-list"
+);
+
+const adminCardMessage = document.getElementById(
+  "admin-card-message"
+);
+
+let cardEmEdicao = null;
+
+// ==========================================
+// ABRIR FORMULÁRIO DE NOVO CARD
+// ==========================================
+
+document.getElementById("admin-new-card")
+  ?.addEventListener("click", () => {
+    if (!usuarioAdministrador) return;
+
+    cardEmEdicao = null;
+
+    limparFormularioCard();
+
+    if (adminCardForm) {
+      adminCardForm.hidden = false;
+
+      adminCardForm.scrollIntoView({
+        behavior: "smooth",
+        block: "start"
+      });
+    }
+  });
+
+// ==========================================
+// LIMPAR FORMULÁRIO
+// ==========================================
+
+function limparFormularioCard() {
+  const campos = [
+    "card-title",
+    "card-description",
+    "card-price",
+    "card-image",
+    "card-serial-number"
+  ];
+
+  campos.forEach(id => {
+    const campo = document.getElementById(id);
+
+    if (campo) campo.value = "";
+  });
+
+  document.getElementById("card-sport").value =
+    "futebol";
+
+  document.getElementById("card-status").value =
+    "published";
+
+  document.querySelectorAll(
+    'input[name="card-type"]'
+  ).forEach(campo => {
+    campo.checked = false;
+  });
+
+  if (adminCardMessage) {
+    adminCardMessage.textContent = "";
+  }
+}
+
+// ==========================================
+// CANCELAR CADASTRO
+// ==========================================
+
+document.getElementById("admin-cancel-card")
+  ?.addEventListener("click", () => {
+    cardEmEdicao = null;
+
+    limparFormularioCard();
+
+    if (adminCardForm) {
+      adminCardForm.hidden = true;
+    }
+  });
+
+// ==========================================
+// SALVAR CARD
+// ==========================================
+
+document.getElementById("admin-save-card")
+  ?.addEventListener("click", async () => {
+    if (!usuarioAdministrador) {
+      adminCardMessage.textContent =
+        "Acesso não autorizado.";
+      return;
+    }
+
+    const titulo = document.getElementById(
+      "card-title"
+    ).value.trim();
+
+    const descricao = document.getElementById(
+      "card-description"
+    ).value.trim();
+
+    const precoTexto = document.getElementById(
+      "card-price"
+    ).value;
+
+    const preco = Number(precoTexto);
+
+    const imagem = document.getElementById(
+      "card-image"
+    ).value.trim();
+
+    const esporte = document.getElementById(
+      "card-sport"
+    ).value;
+
+    const status = document.getElementById(
+      "card-status"
+    ).value;
+
+    const numeracao = document.getElementById(
+      "card-serial-number"
+    ).value.trim();
+
+    const tipos = [
+      ...document.querySelectorAll(
+        'input[name="card-type"]:checked'
+      )
+    ].map(campo => campo.value);
+
+    if (!titulo) {
+      adminCardMessage.textContent =
+        "Digite o nome do card.";
+      return;
+    }
+
+    if (
+      precoTexto === "" ||
+      !Number.isFinite(preco) ||
+      preco < 0
+    ) {
+      adminCardMessage.textContent =
+        "Informe um preço válido.";
+      return;
+    }
+
+    const dadosCard = {
+      title: titulo,
+      description: descricao,
+      price: preco,
+      image_url: imagem || null,
+      sport: esporte,
+      status: status,
+      serial_number: numeracao || null,
+      card_types: tipos
+    };
+
+    const botaoSalvar = document.getElementById(
+      "admin-save-card"
+    );
+
+    botaoSalvar.disabled = true;
+    adminCardMessage.textContent = "Salvando card...";
+
+    try {
+      let resultado;
+
+      if (cardEmEdicao) {
+        resultado = await cliente
+          .from("cards")
+          .update(dadosCard)
+          .eq("id", cardEmEdicao);
+      } else {
+        resultado = await cliente
+          .from("cards")
+          .insert(dadosCard);
+      }
+
+      if (resultado.error) {
+        throw resultado.error;
+      }
+
+      adminCardMessage.textContent =
+        "Card salvo com sucesso!";
+
+      cardEmEdicao = null;
+
+      limparFormularioCard();
+      adminCardForm.hidden = true;
+
+      await carregarCardsAdmin();
+      await carregarCardsLoja();
+
+    } catch (erro) {
+      console.error("Erro ao salvar card:", erro);
+
+      adminCardMessage.textContent =
+        "Erro ao salvar: " + erro.message;
+
+    } finally {
+      botaoSalvar.disabled = false;
+    }
+  });
+
+// ==========================================
+// LISTAR CARDS NO PAINEL
+// ==========================================
+
+async function carregarCardsAdmin() {
+  if (!usuarioAdministrador || !adminCardsList) {
+    return;
+  }
+
+  adminCardsList.textContent = "Carregando cards...";
+
+  const { data, error } = await cliente
+    .from("cards")
+    .select("*")
+    .order("created_at", { ascending: false });
+
+  if (error) {
+    adminCardsList.textContent =
+      "Erro ao carregar cards: " + error.message;
+    return;
+  }
+
+  const cards = data || [];
+
+  if (!cards.length) {
+    adminCardsList.innerHTML = `
+      <p>Nenhum card cadastrado ainda.</p>
+    `;
+    return;
+  }
+
+  adminCardsList.innerHTML = cards.map(card => `
+    <div class="admin-card-item">
+      ${
+        card.image_url
+          ? `
+            <img
+              src="${escapar(card.image_url)}"
+              alt="${escapar(card.title)}"
+              loading="lazy"
+            >
+          `
+          : ""
+      }
+
+      <div>
+        <strong>${escapar(card.title)}</strong>
+
+        <p>
+          R$ ${formatarPreco(card.price)}
+        </p>
+
+        <small>
+          ${card.status === "published"
+            ? "DISPONÍVEL"
+            : "RASCUNHO"}
+        </small>
+      </div>
+
+      <button
+        type="button"
+        class="admin-edit-card"
+        data-id="${escapar(card.id)}"
+      >
+        EDITAR
+      </button>
+    </div>
+  `).join("");
+
+  // EDITAR CARD EXISTENTE
+
+  adminCardsList.querySelectorAll(".admin-edit-card")
+    .forEach(botao => {
+      botao.addEventListener("click", () => {
+        const card = cards.find(
+          item => String(item.id) ===
+            String(botao.dataset.id)
+        );
+
+        if (!card) return;
+
+        cardEmEdicao = card.id;
+
+        document.getElementById("card-title").value =
+          card.title || "";
+
+        document.getElementById("card-description").value =
+          card.description || "";
+
+        document.getElementById("card-price").value =
+          card.price ?? 0;
+
+        document.getElementById("card-image").value =
+          card.image_url || "";
+
+        document.getElementById("card-sport").value =
+          card.sport || "futebol";
+
+        document.getElementById("card-status").value =
+          card.status || "draft";
+
+        document.getElementById(
+          "card-serial-number"
+        ).value = card.serial_number || "";
+
+        const tiposSalvos = Array.isArray(
+          card.card_types
+        ) ? card.card_types : [];
+
+        document.querySelectorAll(
+          'input[name="card-type"]'
+        ).forEach(campo => {
+          campo.checked = tiposSalvos.includes(
+            campo.value
+          );
+        });
+
+        adminCardForm.hidden = false;
+
+        adminCardForm.scrollIntoView({
+          behavior: "smooth",
+          block: "start"
+        });
+      });
+    });
+}
+
+// ==========================================
+// RECUPERAÇÃO DE SENHA
+// ==========================================
+
+const resetPasswordPanel = document.getElementById(
+  "reset-password-panel"
+);
+
+const resetPasswordMessage = document.getElementById(
+  "reset-password-message"
+);
+
+// SOLICITAR E-MAIL DE RECUPERAÇÃO
 
 document.getElementById("forgot-password")
   ?.addEventListener("click", async () => {
     const email = document.getElementById(
       "auth-email"
-    ).value.trim();
+    )?.value.trim();
 
     if (!email) {
-      authMessage.textContent = "Digite seu e-mail primeiro.";
+      authMessage.textContent =
+        "Digite seu e-mail antes de recuperar a senha.";
       return;
     }
 
-    authMessage.textContent = "Enviando e-mail de recuperação...";
+    authMessage.textContent =
+      "Enviando link de recuperação...";
 
-    const redirectTo =
-      window.location.origin +
-      window.location.pathname +
-      "?type=recovery";
+    const { error } = await cliente.auth
+      .resetPasswordForEmail(email, {
+        redirectTo:
+          window.location.origin +
+          window.location.pathname
+      });
 
-    const { error } = await cliente.auth.resetPasswordForEmail(
-      email,
-      { redirectTo }
-    );
+    if (error) {
+      authMessage.textContent =
+        "Erro: " + error.message;
+      return;
+    }
 
-    authMessage.textContent = error
-      ? "Erro: " + error.message
-      : "Se o e-mail estiver cadastrado, você receberá um link para redefinir sua senha.";
+    authMessage.textContent =
+      "Se o e-mail estiver cadastrado, você receberá um link de recuperação.";
   });
+
+// ==========================================
+// ABRIR TELA DE NOVA SENHA
+// ==========================================
+
+let recuperandoSenha = false;
+
+cliente.auth.onAuthStateChange((evento) => {
+  if (evento === "PASSWORD_RECOVERY") {
+    recuperandoSenha = true;
+
+    mostrarTela(null);
+
+    if (resetPasswordPanel) {
+      resetPasswordPanel.hidden = false;
+    }
+
+    if (adminPanel) {
+      adminPanel.hidden = true;
+    }
+
+    if (accountPanel) {
+      accountPanel.hidden = true;
+    }
+  }
+});
+
+// ==========================================
+// SALVAR NOVA SENHA
+// ==========================================
 
 document.getElementById("save-new-password")
   ?.addEventListener("click", async () => {
     const senha = document.getElementById(
       "new-password"
-    ).value;
+    )?.value;
 
-    const confirmacao = document.getElementById(
+    const confirmar = document.getElementById(
       "confirm-new-password"
-    ).value;
+    )?.value;
+
+    if (!senha || !confirmar) {
+      resetPasswordMessage.textContent =
+        "Preencha os dois campos.";
+      return;
+    }
 
     if (senha.length < 6) {
-      resetMessage.textContent = "Use pelo menos 6 caracteres.";
+      resetPasswordMessage.textContent =
+        "A senha precisa ter pelo menos 6 caracteres.";
       return;
     }
 
-    if (senha !== confirmacao) {
-      resetMessage.textContent = "As senhas não coincidem.";
+    if (senha !== confirmar) {
+      resetPasswordMessage.textContent =
+        "As senhas não coincidem.";
       return;
     }
 
-    resetMessage.textContent = "Salvando nova senha...";
+    resetPasswordMessage.textContent =
+      "Salvando nova senha...";
 
     const { error } = await cliente.auth.updateUser({
       password: senha
     });
 
     if (error) {
-      resetMessage.textContent = "Erro: " + error.message;
+      resetPasswordMessage.textContent =
+        "Erro: " + error.message;
       return;
     }
 
-    resetMessage.textContent =
-      "Senha alterada! Faça login novamente.";
+    recuperandoSenha = false;
 
-    await cliente.auth.signOut();
-
-    history.replaceState(null, "", window.location.pathname);
+    resetPasswordMessage.textContent =
+      "Senha atualizada com sucesso!";
 
     setTimeout(() => {
-      recoveryMode = false;
-      mostrarTela(authPanel);
-    }, 1200);
+      resetPasswordPanel.hidden = true;
+      atualizarSessao();
+    }, 1500);
   });
+
+// ==========================================
+// VOLTAR DA TELA DE RECUPERAÇÃO
+// ==========================================
 
 document.getElementById("reset-back")
-  .addEventListener("click", () => {
-    history.replaceState(null, "", window.location.pathname);
-    recoveryMode = false;
-    resetPanel.hidden = true;
-  });
-
-// CARRINHO PERSISTENTE
-const CART_KEY = "sc_cards_cart_v1";
-
-try {
-  const saved = JSON.parse(
-    localStorage.getItem(CART_KEY) || "[]"
-  );
-
-  if (Array.isArray(saved)) {
-    carrinho.push(
-      ...saved.filter(c => c && c.id && c.title)
-    );
-  }
-} catch (erro) {
-  console.warn("Carrinho anterior indisponível", erro);
-}
-
-const atualizarCarrinhoOriginal = atualizarCarrinho;
-
-atualizarCarrinho = function() {
-  atualizarCarrinhoOriginal();
-
-  try {
-    localStorage.setItem(
-      CART_KEY,
-      JSON.stringify(carrinho)
-    );
-  } catch (erro) {
-    console.warn("Não foi possível salvar o carrinho", erro);
-  }
-};
-
-atualizarCarrinho();
-
-// FINALIZAÇÃO DE COMPRA
-document.getElementById("cart-checkout")
-  .addEventListener("click", () => {
-    if (!carrinho.length) {
-      alert("Seu carrinho está vazio.");
-      return;
+  ?.addEventListener("click", () => {
+    if (resetPasswordPanel) {
+      resetPasswordPanel.hidden = true;
     }
 
-    alert(
-      "O carrinho está pronto. " +
-      "A finalização segura pelo Mercado Pago " +
-      "será ativada após configurar o pagamento no Supabase."
-    );
+    recuperandoSenha = false;
+    mostrarTela(null);
   });
 
-// GERENCIAMENTO DE BREAKS
-const formBreak = document.getElementById("admin-break-form");
+// ==========================================
+// FECHAR CARRINHO AO CLICAR FORA
+// ==========================================
 
-document.getElementById("admin-new-break")
-  .addEventListener("click", () => {
-    formBreak.reset();
-
-    document.getElementById(
-      "break-edit-id"
-    ).value = "";
-
-    formBreak.hidden = false;
-  });
-
-document.getElementById("admin-cancel-break")
-  .addEventListener("click", () => {
-    formBreak.hidden = true;
-  });
-
-// SALVAR OU ATUALIZAR BREAK
-formBreak.addEventListener("submit", async evento => {
-  evento.preventDefault();
-
-  const mensagem = document.getElementById(
-    "admin-break-message"
-  );
-
-  const id = document.getElementById(
-    "break-edit-id"
-  ).value;
-
-  const dados = {
-    title: document.getElementById(
-      "break-title"
-    ).value.trim(),
-
-    description: document.getElementById(
-      "break-description"
-    ).value.trim(),
-
-    price: Number(
-      document.getElementById("break-price").value
-    ),
-
-    image_url: document.getElementById(
-      "break-image"
-    ).value.trim() || null,
-
-    checklist_url: document.getElementById(
-      "break-checklist"
-    ).value.trim() || null,
-
-    total_spots: Number(
-      document.getElementById("break-total").value
-    ) || 15,
-
-    status: document.getElementById(
-      "break-status"
-    ).value
-  };
-
-  if (
-    !dados.title ||
-    !Number.isFinite(dados.price) ||
-    dados.price < 0
-  ) {
-    mensagem.textContent =
-      "Confira o título e o preço.";
-    return;
+cartOverlay?.addEventListener("click", evento => {
+  if (evento.target === cartOverlay) {
+    fecharCarrinho();
   }
-
-  mensagem.textContent = "Salvando break...";
-
-  const resultado = id
-    ? await cliente
-        .from("breaks")
-        .update(dados)
-        .eq("id", id)
-    : await cliente
-        .from("breaks")
-        .insert(dados)
-        .select("id")
-        .single();
-
-  if (resultado.error) {
-    mensagem.textContent =
-      "Erro: " + resultado.error.message;
-    return;
-  }
-
-  mensagem.textContent =
-    "Break salvo. Confira se os números foram criados " +
-    "no banco antes de abrir as vendas.";
-
-  formBreak.hidden = true;
-
-  await carregarPainelAdmin();
-  await carregarBreaks();
 });
 
-// EDIÇÃO DOS BREAKS NO PAINEL
-const carregarPainelAdminOriginal = carregarPainelAdmin;
+// ==========================================
+// ATUALIZAÇÃO INICIAL DO SITE
+// ==========================================
 
-carregarPainelAdmin = async function() {
-  await carregarPainelAdminOriginal();
-
-  const { data, error } = await cliente
-    .from("breaks")
-    .select(
-      "id,title,description,price,image_url," +
-      "checklist_url,total_spots,status"
-    )
-    .order("created_at", {
-      ascending: false
-    });
-
-  if (error) {
-    console.error("Erro ao carregar breaks:", error);
-    return;
-  }
-
-  const area = document.getElementById(
-    "admin-breaks-list"
-  );
-
-  if (!area || !data) return;
-
-  area.innerHTML = "";
-
-  for (const item of data) {
-    const div = document.createElement("div");
-    div.className = "admin-break-item";
-
-    const titulo = document.createElement("strong");
-    titulo.textContent = item.title;
-
-    const status = document.createElement("span");
-    status.textContent = item.status;
-
-    const editar = document.createElement("button");
-    editar.type = "button";
-    editar.textContent = "EDITAR";
-
-    editar.addEventListener("click", () => {
-      document.getElementById(
-        "break-edit-id"
-      ).value = item.id;
-
-      const campos = {
-        "break-title": item.title,
-        "break-description": item.description,
-        "break-price": item.price,
-        "break-image": item.image_url,
-        "break-checklist": item.checklist_url,
-        "break-total": item.total_spots,
-        "break-status": item.status
-      };
-
-      for (const [campo, valor] of Object.entries(campos)) {
-        document.getElementById(campo).value =
-          valor ?? "";
-      }
-
-      formBreak.hidden = false;
-
-      formBreak.scrollIntoView({
-        behavior: "smooth"
-      });
-    });
-
-    div.append(titulo, status, editar);
-    area.appendChild(div);
-  }
-};
-
-// INICIALIZAR SESSÃO
-atualizarSessao().catch(console.error);
-
-// LIMPAR FORMULÁRIO AO CADASTRAR NOVO CARD
-botaoNovoCard?.addEventListener("click", () => {
-  cardEmEdicao = null;
-
-  [
-    "card-title",
-    "card-description",
-    "card-price",
-    "card-image",
-    "card-serial-number"
-  ].forEach(id => {
-    document.getElementById(id).value = "";
-  });
-
-  document.getElementById(
-    "card-status"
-  ).value = "published";
-
-  document.getElementById(
-    "card-sport"
-  ).value = "futebol";
-
-  document.querySelectorAll(
-    'input[name="card-type"]'
-  ).forEach(opcao => {
-    opcao.checked = false;
-  });
-
-  document.getElementById(
-    "admin-card-message"
-  ).textContent = "";
+document.addEventListener("DOMContentLoaded", () => {
+  atualizarCarrinho();
 });
 
-/* CORREÇÃO DOS BOTÕES DE RESERVA */
-
-async function salvarReservaCorrigida(status) {
-  const mensagem = document.getElementById("admin-feedback");
-  const nome = document.getElementById("admin-reserved-name")?.value.trim();
-
-  if (!adminSelectedSpot) {
-    alert("Selecione um número primeiro.");
-    return;
-  }
-
-  if (status === "reserved" && !nome) {
-    alert("Digite o nome da pessoa.");
-    return;
-  }
-
-  const dados = {
-    status: status,
-    reserved_name: status === "free"
-      ? null
-      : (nome || adminSelectedSpot.reserved_name || null)
-  };
-
-  if (mensagem) mensagem.textContent = "Salvando...";
-
-  try {
-    const { data, error } = await cliente
-      .from("break_spots")
-      .update(dados)
-      .eq("id", adminSelectedSpot.id)
-      .select("id,status");
-
-    if (error) throw error;
-
-    if (!data || data.length === 0) {
-      throw new Error(
-        "O Supabase não confirmou a alteração. Verifique as permissões da tabela."
-      );
-    }
-
-    alert("Número atualizado com sucesso!");
-
-    adminSelectedSpot = null;
-
-    document.getElementById(
-      "admin-reservation-editor"
-    ).hidden = true;
-
-    await carregarNumerosAdmin();
-
-  } catch (erro) {
-    alert("Erro ao atualizar número: " + erro.message);
-
-    if (mensagem) {
-      mensagem.textContent = erro.message;
-    }
-  }
-}
-
-[
-  ["admin-reserve-button", "reserved"],
-  ["admin-paid-button", "paid"],
-  ["admin-release-button", "free"]
-].forEach(([id, status]) => {
-  const antigo = document.getElementById(id);
-  if (!antigo) return;
-
-  const novo = antigo.cloneNode(true);
-  antigo.replaceWith(novo);
-
-  novo.addEventListener("click", () => {
-    salvarReservaCorrigida(status);
-  });
-});
+// ==========================================
+// FIM DO APP.JS
+// SC CARDS & BREAKS
+// ==========================================
