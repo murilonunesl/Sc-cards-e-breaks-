@@ -1,3 +1,4 @@
+
 const SUPABASE_URL = "https://euvqbyiyagiztzzvgnji.supabase.co";
 const SUPABASE_KEY = "sb_publishable_NjLaUtW2_tKW1ho7m-yRcg_Dn93kKVk";
 
@@ -46,6 +47,7 @@ function formatarPreco(valor) {
 }
 
 // FECHAR A TELA DO BREAK
+
 function fecharBreak(destino = "breaks") {
   detalhe.hidden = true;
   lista.hidden = false;
@@ -54,11 +56,15 @@ function fecharBreak(destino = "breaks") {
   if (destino === "inicio") {
     window.scrollTo({ top: 0, behavior: "smooth" });
   } else {
-    lista.scrollIntoView({ behavior: "smooth", block: "start" });
+    lista.scrollIntoView({
+      behavior: "smooth",
+      block: "start"
+    });
   }
 }
 
 // CARREGAR BREAKS
+
 async function carregarBreaks() {
   lista.textContent = "Carregando breaks...";
 
@@ -89,7 +95,9 @@ async function carregarBreaks() {
 
         <p>${item.total_spots} números disponíveis</p>
 
-        <button class="open-break" data-id="${escapar(item.id)}" type="button">
+        <button class="open-break"
+          data-id="${escapar(item.id)}"
+          type="button">
           VER BREAK
         </button>
       </article>
@@ -108,8 +116,12 @@ async function carregarBreaks() {
 }
 
 // ABRIR DETALHES DO BREAK
+
 async function abrirBreak(id, breaks) {
-  const item = breaks.find(b => String(b.id) === String(id));
+  const item = breaks.find(
+    b => String(b.id) === String(id)
+  );
+
   if (!item) return;
 
   lista.hidden = true;
@@ -120,14 +132,22 @@ async function abrirBreak(id, breaks) {
 
   const imagem = item.image_url
     ? `<img src="${escapar(item.image_url)}"
-        alt="Caixas do break" class="break-product-image">`
-    : `<div class="image-placeholder">Imagem das caixas em breve</div>`;
+        alt="Caixas do break"
+        class="break-product-image">`
+    : `<div class="image-placeholder">
+        Imagem das caixas em breve
+       </div>`;
 
   conteudo.innerHTML = `
     <div class="break-top">
       <div class="break-navigation">
-        <button id="go-home" type="button">← INÍCIO</button>
-        <button id="back-to-breaks" type="button">← VOLTAR AOS BREAKS</button>
+        <button id="go-home" type="button">
+          ← INÍCIO
+        </button>
+
+        <button id="back-to-breaks" type="button">
+          ← VOLTAR AOS BREAKS
+        </button>
       </div>
     </div>
 
@@ -135,8 +155,12 @@ async function abrirBreak(id, breaks) {
       ${imagem}
 
       <div class="break-info">
-        <span class="eyebrow">SC CARDS & BREAKS</span>
+        <span class="eyebrow">
+          SC CARDS & BREAKS
+        </span>
+
         <h2>${escapar(item.title)}</h2>
+
         <p>${escapar(item.description)}</p>
 
         <div class="break-price">
@@ -147,15 +171,20 @@ async function abrirBreak(id, breaks) {
 
         <a class="outline-button"
            href="${escapar(item.checklist_url || "#")}"
-           target="_blank" rel="noopener">
+           target="_blank"
+           rel="noopener">
           VER CHECKLIST
         </a>
       </div>
     </div>
 
     <section class="break-how">
-      <span class="eyebrow">ENTENDA O PROCESSO</span>
+      <span class="eyebrow">
+        ENTENDA O PROCESSO
+      </span>
+
       <h3>Como funciona o break?</h3>
+
       <p>
         Cada número recebe dois times sorteados:
         um do Pote A e outro do Pote B.
@@ -165,24 +194,39 @@ async function abrirBreak(id, breaks) {
 
     <div class="pots-container">
       <section class="pot-card">
-        <span class="eyebrow">PRIMEIRO SORTEIO</span>
+        <span class="eyebrow">
+          PRIMEIRO SORTEIO
+        </span>
+
         <h3>POTE A</h3>
+
         <ul>
-          ${poteA.map(t => `<li>${escapar(t)}</li>`).join("")}
+          ${poteA.map(t =>
+            `<li>${escapar(t)}</li>`
+          ).join("")}
         </ul>
       </section>
 
       <section class="pot-card">
-        <span class="eyebrow">SEGUNDO SORTEIO</span>
+        <span class="eyebrow">
+          SEGUNDO SORTEIO
+        </span>
+
         <h3>POTE B</h3>
+
         <ul>
-          ${poteB.map(t => `<li>${escapar(t)}</li>`).join("")}
+          ${poteB.map(t =>
+            `<li>${escapar(t)}</li>`
+          ).join("")}
         </ul>
       </section>
     </div>
 
     <section class="spots-section">
-      <span class="eyebrow">GARANTA SUA PARTICIPAÇÃO</span>
+      <span class="eyebrow">
+        GARANTA SUA PARTICIPAÇÃO
+      </span>
+
       <h3>Escolha seu número</h3>
 
       <div class="spots-legend">
@@ -191,32 +235,45 @@ async function abrirBreak(id, breaks) {
         <span>⚫ Pago</span>
       </div>
 
-      <div id="spots-grid">Carregando números...</div>
+      <div id="spots-grid">
+        Carregando números...
+      </div>
     </section>
 
     <section class="related-section">
-      <span class="eyebrow">CONTINUE EXPLORANDO</span>
+      <span class="eyebrow">
+        CONTINUE EXPLORANDO
+      </span>
+
       <h3>Você também pode gostar</h3>
-      <div id="related-products">Carregando produtos...</div>
+
+      <div id="related-products">
+        Carregando produtos...
+      </div>
     </section>
   `;
 
   document.getElementById("go-home")
-    .addEventListener("click", () => fecharBreak("inicio"));
+    .addEventListener("click", () => {
+      fecharBreak("inicio");
+    });
 
   document.getElementById("back-to-breaks")
-    .addEventListener("click", () => fecharBreak("breaks"));
+    .addEventListener("click", () => {
+      fecharBreak("breaks");
+    });
 
   const { data: spots, error } = await cliente
     .from("break_spots")
-    .select("*")
+    .select("id,break_id,spot_number,status")
     .eq("break_id", id)
     .order("spot_number");
 
   const grade = document.getElementById("spots-grid");
 
   if (error) {
-    grade.textContent = "Não foi possível carregar os números.";
+    grade.textContent =
+      "Não foi possível carregar os números.";
   } else {
     grade.innerHTML = (spots || []).map(vaga => {
       const status = vaga.status === "paid"
@@ -244,11 +301,17 @@ async function abrirBreak(id, breaks) {
 }
 
 // PRODUTOS SEMELHANTES
+
 async function carregarProdutosSemelhantes(idAtual) {
-  const area = document.getElementById("related-products");
+  const area = document.getElementById(
+    "related-products"
+  );
 
   try {
-    const { data: breaks, error: erroBreaks } = await cliente
+    const {
+      data: breaks,
+      error: erroBreaks
+    } = await cliente
       .from("breaks")
       .select("id,title,price")
       .eq("status", "open")
@@ -256,7 +319,10 @@ async function carregarProdutosSemelhantes(idAtual) {
 
     if (erroBreaks) throw erroBreaks;
 
-    const { data: cards, error: erroCards } = await cliente
+    const {
+      data: cards,
+      error: erroCards
+    } = await cliente
       .from("cards")
       .select("title,price")
       .eq("status", "published");
@@ -264,95 +330,196 @@ async function carregarProdutosSemelhantes(idAtual) {
     if (erroCards) throw erroCards;
 
     const produtos = [
-      ...(breaks || []).map(p => ({ ...p, tipo: "Break" })),
-      ...(cards || []).map(p => ({ ...p, tipo: "Card" }))
+      ...(breaks || []).map(p => ({
+        ...p,
+        tipo: "Break"
+      })),
+      ...(cards || []).map(p => ({
+        ...p,
+        tipo: "Card"
+      }))
     ];
 
     area.innerHTML = produtos.length
       ? produtos.map(p => `
           <div class="related-item">
             <strong>${escapar(p.title)}</strong>
-            <p>${p.tipo} • R$ ${formatarPreco(p.price)}</p>
+            <p>
+              ${p.tipo} • R$ ${formatarPreco(p.price)}
+            </p>
           </div>
         `).join("")
       : "<p>Em breve teremos novos cards e breaks!</p>";
 
   } catch (erro) {
-    area.textContent = "Não foi possível carregar os produtos.";
+    area.textContent =
+      "Não foi possível carregar os produtos.";
+
     console.error("Erro nos produtos:", erro);
   }
 }
 
 // LOGIN E ADMINISTRAÇÃO
 const authPanel = document.getElementById("auth-panel");
+const signupPanel = document.getElementById("signup-panel");
 const adminPanel = document.getElementById("admin-panel");
 const loginButton = document.getElementById("loginButton");
 const authMessage = document.getElementById("auth-message");
+const accountPanel = document.getElementById("account-panel");
 
 let adminSelectedSpot = null;
+let recoveryMode = false;
+
+function mostrarTela(painel) {
+  [
+    authPanel,
+    signupPanel,
+    document.getElementById("reset-password-panel")
+  ].forEach(el => {
+    el.hidden = el !== painel;
+  });
+}
 
 loginButton.addEventListener("click", () => {
-  authPanel.hidden = !authPanel.hidden;
+  mostrarTela(authPanel);
 });
 
-document.getElementById("auth-close").addEventListener("click", () => {
-  authPanel.hidden = true;
-});
-
-async function entrarNaConta() {
-  const email = document.getElementById("auth-email").value.trim();
-  const password = document.getElementById("auth-password").value;
-
-  authMessage.textContent = "Verificando acesso...";
-
-  const { error } = await cliente.auth.signInWithPassword({
-    email,
-    password
+document.getElementById("auth-close")
+  .addEventListener("click", () => {
+    authPanel.hidden = true;
   });
 
-  if (error) {
-    authMessage.textContent = "Erro: " + error.message;
+document.getElementById("register-submit")
+  .addEventListener("click", () => {
+    mostrarTela(signupPanel);
+  });
+
+document.getElementById("signup-back")
+  .addEventListener("click", () => {
+    mostrarTela(authPanel);
+  });
+
+// CADASTRO
+document.getElementById("signup-submit")
+  .addEventListener("click", async () => {
+    const email = document.getElementById(
+      "signup-email"
+    ).value.trim();
+
+    const password = document.getElementById(
+      "signup-password"
+    ).value;
+
+    const confirm = document.getElementById(
+      "signup-confirm"
+    ).value;
+
+    const msg = document.getElementById(
+      "signup-message"
+    );
+
+    if (!email || !email.includes("@")) {
+      msg.textContent = "Informe um e-mail válido.";
+      return;
+    }
+
+    if (password.length < 6) {
+      msg.textContent =
+        "A senha precisa ter pelo menos 6 caracteres.";
+      return;
+    }
+
+    if (password !== confirm) {
+      msg.textContent = "As senhas não coincidem.";
+      return;
+    }
+
+    msg.textContent = "Criando conta...";
+
+    const { error } = await cliente.auth.signUp({
+      email,
+      password,
+      options: {
+        emailRedirectTo:
+          window.location.origin + window.location.pathname
+      }
+    });
+
+    msg.textContent = error
+      ? "Erro: " + error.message
+      : "Cadastro enviado! Confira seu e-mail para confirmar a conta.";
+  });
+
+// IDENTIFICAR SESSÃO
+async function atualizarSessao() {
+  const { data: { session } } =
+    await cliente.auth.getSession();
+
+  if (!session) {
+    accountPanel.hidden = true;
+    adminPanel.hidden = true;
+    loginButton.textContent = "Entrar";
     return;
   }
 
-  const { data: admin, error: adminError } =
+  loginButton.textContent = "Minha conta";
+
+  document.getElementById(
+    "account-email"
+  ).textContent = session.user.email || "";
+
+  const { data: admin, error } =
     await cliente.rpc("is_admin");
 
-  if (adminError) {
-    authMessage.textContent = "Erro ao verificar administrador.";
-    return;
-  }
-
-  authPanel.hidden = true;
-
-  if (admin === true) {
+  if (!error && admin === true) {
+    accountPanel.hidden = true;
     adminPanel.hidden = false;
     await carregarPainelAdmin();
   } else {
-    authMessage.textContent =
-      "Login realizado! Área de cliente em construção.";
+    accountPanel.hidden = false;
+    adminPanel.hidden = true;
   }
+}
+
+// ENTRAR NA CONTA
+async function entrarNaConta() {
+  const email = document.getElementById(
+    "auth-email"
+  ).value.trim();
+
+  const password = document.getElementById(
+    "auth-password"
+  ).value;
+
+  authMessage.textContent = "Verificando acesso...";
+
+  const { error } =
+    await cliente.auth.signInWithPassword({
+      email,
+      password
+    });
+
+  if (error) {
+    authMessage.textContent =
+      "Erro: " + error.message;
+    return;
+  }
+
+  authPanel.hidden = true;
+  await atualizarSessao();
 }
 
 document.getElementById("login-submit")
   .addEventListener("click", entrarNaConta);
 
-document.getElementById("register-submit")
-  .addEventListener("click", async () => {
-    const email = document.getElementById("auth-email").value.trim();
-    const password = document.getElementById("auth-password").value;
+// SAIR DA CONTA
+async function sairDaConta() {
+  await cliente.auth.signOut();
+  await atualizarSessao();
+}
 
-    authMessage.textContent = "Criando conta...";
-
-    const { error } = await cliente.auth.signUp({
-      email,
-      password
-    });
-
-    authMessage.textContent = error
-      ? "Erro: " + error.message
-      : "Cadastro enviado! Confira seu e-mail.";
-  });
+document.getElementById("account-logout")
+  .addEventListener("click", sairDaConta);
 
 // ABAS DO PAINEL
 document.querySelectorAll(".admin-tab").forEach(botao => {
@@ -382,20 +549,29 @@ async function carregarPainelAdmin() {
     .select("id,title,status")
     .order("created_at", { ascending: false });
 
-  const listaAdmin = document.getElementById("admin-breaks-list");
-  const seletor = document.getElementById("admin-break-select");
+  const listaAdmin = document.getElementById(
+    "admin-breaks-list"
+  );
+
+  const seletor = document.getElementById(
+    "admin-break-select"
+  );
 
   if (error) {
-    listaAdmin.textContent = "Erro: " + error.message;
+    listaAdmin.textContent =
+      "Erro: " + error.message;
     return;
   }
 
-  seletor.innerHTML = '<option value="">Selecione um break</option>';
+  seletor.innerHTML =
+    '<option value="">Selecione um break</option>';
 
   (data || []).forEach(item => {
     const opcao = document.createElement("option");
+
     opcao.value = item.id;
     opcao.textContent = item.title;
+
     seletor.appendChild(opcao);
   });
 
@@ -407,10 +583,15 @@ async function carregarPainelAdmin() {
   `).join("");
 }
 
-// CARREGAR NÚMEROS
+// CARREGAR NÚMEROS DO ADMIN
 async function carregarNumerosAdmin() {
-  const seletor = document.getElementById("admin-break-select");
-  const grade = document.getElementById("admin-spots-grid");
+  const seletor = document.getElementById(
+    "admin-break-select"
+  );
+
+  const grade = document.getElementById(
+    "admin-spots-grid"
+  );
 
   if (!seletor || !grade) return;
 
@@ -425,12 +606,13 @@ async function carregarNumerosAdmin() {
 
   const { data, error } = await cliente
     .from("break_spots")
-    .select("id,spot_number,status")
+    .select("id,spot_number,status,reserved_name")
     .eq("break_id", breakId)
     .order("spot_number");
 
   if (error) {
-    grade.textContent = "Erro: " + error.message;
+    grade.textContent =
+      "Erro: " + error.message;
     return;
   }
 
@@ -440,17 +622,23 @@ async function carregarNumerosAdmin() {
     const botao = document.createElement("button");
 
     botao.type = "button";
-    botao.className = "admin-spot " + spot.status;
+
+    botao.className =
+      "admin-spot " +
+      (spot.status === "free"
+        ? "available"
+        : spot.status);
 
     const status = spot.status === "paid"
       ? "PAGO"
       : spot.status === "reserved"
-      ? "RESERVADO"
-      : "LIVRE";
+        ? "RESERVADO"
+        : "LIVRE";
 
     botao.innerHTML = `
       <strong>${escapar(spot.spot_number)}</strong>
       <small>${status}</small>
+      <small>${escapar(spot.reserved_name || "")}</small>
     `;
 
     botao.addEventListener("click", () => {
@@ -469,11 +657,24 @@ async function carregarNumerosAdmin() {
       );
 
       if (titulo) {
-        titulo.textContent = "Número " + spot.spot_number;
+        titulo.textContent =
+          "Número " + spot.spot_number;
       }
 
-      if (nome) nome.value = "";
-      if (editor) editor.hidden = false;
+      if (nome) {
+        nome.value = spot.reserved_name || "";
+      }
+
+      grade.querySelectorAll(".admin-spot")
+        .forEach(b => {
+          b.classList.remove("selected");
+        });
+
+      botao.classList.add("selected");
+
+      if (editor) {
+        editor.hidden = false;
+      }
     });
 
     grade.appendChild(botao);
@@ -489,11 +690,7 @@ document.getElementById("admin-break-select")
 
 // SAIR DO PAINEL
 document.getElementById("admin-logout")
-  ?.addEventListener("click", async () => {
-    await cliente.auth.signOut();
-    adminPanel.hidden = true;
-    authPanel.hidden = true;
-  });
+  ?.addEventListener("click", sairDaConta);
 
 // FORMULÁRIO DE CADASTRO DE CARDS
 const botaoNovoCard = document.getElementById("admin-new-card");
@@ -513,6 +710,7 @@ if (botaoNovoCard && formularioCard && botaoCancelarCard) {
     botaoNovoCard.hidden = false;
   });
 }
+
 // SALVAR CARD NO SUPABASE
 document.getElementById("admin-save-card")
   ?.addEventListener("click", async () => {
@@ -550,6 +748,7 @@ document.getElementById("admin-save-card")
     document.getElementById("card-price").value = "";
     document.getElementById("card-image").value = "";
   });
+
 // MOSTRAR CARDS NA LOJA
 async function carregarCardsLoja() {
   const secao = document.getElementById("cards");
@@ -590,11 +789,11 @@ async function carregarCardsLoja() {
             <p>${escapar(card.description || "")}</p>
             <strong>R$ ${formatarPreco(card.price)}</strong>
             <button
-  type="button"
-  class="add-to-cart"
-  data-id="${escapar(card.id)}">
-  🛒 ADICIONAR AO CARRINHO
-</button>
+              type="button"
+              class="add-to-cart"
+              data-id="${escapar(card.id)}">
+              🛒 ADICIONAR AO CARRINHO
+            </button>
           </div>
         </article>
       `).join("")}
@@ -603,6 +802,7 @@ async function carregarCardsLoja() {
 }
 
 carregarCardsLoja();
+
 // LISTAR CARDS NO PAINEL ADMINISTRATIVO
 async function carregarCardsAdmin() {
   const area = document.getElementById("admin-cards-list");
@@ -689,10 +889,10 @@ async function editarCard(id) {
 
   document.getElementById("admin-card-form").hidden = false;
   document.getElementById("admin-card-form").style.display = "block";
-
 }
 
 carregarCardsAdmin();
+
 // CONTROLE DE EDIÇÃO DOS CARDS
 let cardEmEdicao = null;
 
@@ -718,21 +918,18 @@ async function carregarCategoriasCard(id) {
 
   const tipos = card.card_types || [];
 
-  
-document.querySelectorAll(
-  'input[name="card-type"]'
-).forEach(opcao => {
-  opcao.checked = tipos.includes(opcao.value);
-});
+  document.querySelectorAll(
+    'input[name="card-type"]'
+  ).forEach(opcao => {
+    opcao.checked = tipos.includes(opcao.value);
+  });
 }
-
 
 editarCard = async function(id) {
   cardEmEdicao = id;
   await editarCardOriginal(id);
   await carregarCategoriasCard(id);
 };
-      
 
 // SUBSTITUI O COMPORTAMENTO DO BOTÃO SALVAR
 const botaoSalvarEdicao = document.getElementById("admin-save-card");
@@ -754,27 +951,25 @@ if (botaoSalvarEdicao) {
       return;
     }
 
-  
-const dados = {
-  title: titulo,
-  description: descricao,
-  price: Number(preco),
-  image_url: imagem || null,
-  status,
+    const dados = {
+      title: titulo,
+      description: descricao,
+      price: Number(preco),
+      image_url: imagem || null,
+      status,
 
-  sport: document.getElementById("card-sport").value,
+      sport: document.getElementById("card-sport").value,
 
-  card_types: Array.from(
-    document.querySelectorAll(
-      'input[name="card-type"]:checked'
-    )
-  ).map(opcao => opcao.value),
+      card_types: Array.from(
+        document.querySelectorAll(
+          'input[name="card-type"]:checked'
+        )
+      ).map(opcao => opcao.value),
 
-  serial_number: document
-    .getElementById("card-serial-number")
-    .value.trim() || null
-};
-
+      serial_number: document
+        .getElementById("card-serial-number")
+        .value.trim() || null
+    };
 
     mensagem.textContent = "Salvando...";
 
@@ -794,26 +989,6 @@ const dados = {
       : "Card cadastrado com sucesso!";
 
     cardEmEdicao = null;
-
-botaoNovoCard?.addEventListener("click", () => {
-  cardEmEdicao = null;
-
-  document.getElementById("card-title").value = "";
-  document.getElementById("card-description").value = "";
-  document.getElementById("card-price").value = "";
-  document.getElementById("card-image").value = "";
-  document.getElementById("card-status").value = "published";
-  document.getElementById("card-sport").value = "futebol";
-  document.getElementById("card-serial-number").value = "";
-
-  document.querySelectorAll(
-    'input[name="card-type"]'
-  ).forEach(opcao => {
-    opcao.checked = false;
-  });
-
-  document.getElementById("admin-card-message").textContent = "";
-});
 
     document.getElementById("card-title").value = "";
     document.getElementById("card-description").value = "";
@@ -1010,6 +1185,7 @@ carregarCardsLoja();
     }
   });
 })();
+
 /* ADICIONAR CARDS AO CARRINHO */
 
 const carrinho = [];
@@ -1094,76 +1270,427 @@ document.addEventListener("click", (evento) => {
     atualizarCarrinho();
   }
 });
-// RECUPERAÇÃO DE SENHA
-document.getElementById("forgot-password")?.addEventListener("click", async () => {
-  const email = document.getElementById("auth-email").value.trim();
 
-  if (!email) {
-    authMessage.textContent = "Digite seu e-mail para recuperar a senha.";
+/* GERENCIAMENTO DE RESERVAS */
+
+const feedbackAdmin = document.getElementById("admin-feedback");
+
+async function alterarSpot(status) {
+  if (!adminSelectedSpot) {
+    feedbackAdmin.textContent = "Selecione um número.";
     return;
   }
 
-  authMessage.textContent = "Enviando e-mail de recuperação...";
+  const nome = document.getElementById(
+    "admin-reserved-name"
+  ).value.trim();
 
-  const { error } = await cliente.auth.resetPasswordForEmail(email, {
-    redirectTo: window.location.origin + window.location.pathname
-  });
+  if (status === "reserved" && !nome) {
+    feedbackAdmin.textContent = "Digite o nome da pessoa.";
+    return;
+  }
 
-  authMessage.textContent = error
-    ? "Erro: " + error.message
-    : "Se o e-mail estiver cadastrado, você receberá um link para redefinir sua senha.";
-});
+  const dados = {
+    status,
+    reserved_name: status === "free"
+      ? null
+      : (nome || adminSelectedSpot.reserved_name || null)
+  };
 
-/* REDEFINIÇÃO DE SENHA */
+  feedbackAdmin.textContent = "Salvando alteração...";
+
+  const { error } = await cliente
+    .from("break_spots")
+    .update(dados)
+    .eq("id", adminSelectedSpot.id);
+
+  if (error) {
+    feedbackAdmin.textContent = "Erro: " + error.message;
+    return;
+  }
+
+  feedbackAdmin.textContent = "Número atualizado com sucesso.";
+  adminSelectedSpot = null;
+
+  document.getElementById(
+    "admin-reservation-editor"
+  ).hidden = true;
+
+  await carregarNumerosAdmin();
+}
+
+document.getElementById("admin-reserve-button")
+  .addEventListener("click", () => alterarSpot("reserved"));
+
+document.getElementById("admin-paid-button")
+  .addEventListener("click", () => alterarSpot("paid"));
+
+document.getElementById("admin-release-button")
+  .addEventListener("click", () => alterarSpot("free"));
+
+/* RECUPERAÇÃO DE SENHA */
 
 const resetPanel = document.getElementById("reset-password-panel");
 const resetMessage = document.getElementById("reset-password-message");
 
 function abrirTelaNovaSenha() {
-  document.getElementById("auth-panel").hidden = true;
-  resetPanel.hidden = false;
+  recoveryMode = true;
+  mostrarTela(resetPanel);
 }
 
-// Reconhecer o link de recuperação enviado pelo Supabase
+const query = new URLSearchParams(window.location.search);
+const hash = new URLSearchParams(
+  window.location.hash.replace(/^#/, "")
+);
+
+if (
+  query.get("type") === "recovery" ||
+  hash.get("type") === "recovery"
+) {
+  abrirTelaNovaSenha();
+}
+
 cliente.auth.onAuthStateChange((event) => {
   if (event === "PASSWORD_RECOVERY") {
     abrirTelaNovaSenha();
   }
 });
 
-// Salvar a nova senha
-document.getElementById("save-new-password")?.addEventListener("click", async () => {
-  const senha = document.getElementById("new-password").value;
-  const confirmacao = document.getElementById("confirm-new-password").value;
+document.getElementById("forgot-password")
+  ?.addEventListener("click", async () => {
+    const email = document.getElementById(
+      "auth-email"
+    ).value.trim();
 
-  if (senha.length < 6) {
-    resetMessage.textContent = "A senha deve ter pelo menos 6 caracteres.";
-    return;
-  }
+    if (!email) {
+      authMessage.textContent = "Digite seu e-mail primeiro.";
+      return;
+    }
 
-  if (senha !== confirmacao) {
-    resetMessage.textContent = "As senhas não são iguais.";
-    return;
-  }
+    authMessage.textContent = "Enviando e-mail de recuperação...";
 
-  resetMessage.textContent = "Salvando nova senha...";
+    const redirectTo =
+      window.location.origin +
+      window.location.pathname +
+      "?type=recovery";
 
-  const { error } = await cliente.auth.updateUser({
-    password: senha
+    const { error } = await cliente.auth.resetPasswordForEmail(
+      email,
+      { redirectTo }
+    );
+
+    authMessage.textContent = error
+      ? "Erro: " + error.message
+      : "Se o e-mail estiver cadastrado, você receberá um link para redefinir sua senha.";
   });
 
-  if (error) {
-    resetMessage.textContent = "Erro: " + error.message;
+document.getElementById("save-new-password")
+  ?.addEventListener("click", async () => {
+    const senha = document.getElementById(
+      "new-password"
+    ).value;
+
+    const confirmacao = document.getElementById(
+      "confirm-new-password"
+    ).value;
+
+    if (senha.length < 6) {
+      resetMessage.textContent = "Use pelo menos 6 caracteres.";
+      return;
+    }
+
+    if (senha !== confirmacao) {
+      resetMessage.textContent = "As senhas não coincidem.";
+      return;
+    }
+
+    resetMessage.textContent = "Salvando nova senha...";
+
+    const { error } = await cliente.auth.updateUser({
+      password: senha
+    });
+
+    if (error) {
+      resetMessage.textContent = "Erro: " + error.message;
+      return;
+    }
+
+    resetMessage.textContent =
+      "Senha alterada! Faça login novamente.";
+
+    await cliente.auth.signOut();
+
+    history.replaceState(null, "", window.location.pathname);
+
+    setTimeout(() => {
+      recoveryMode = false;
+      mostrarTela(authPanel);
+    }, 1200);
+  });
+
+document.getElementById("reset-back")
+  .addEventListener("click", () => {
+    history.replaceState(null, "", window.location.pathname);
+    recoveryMode = false;
+    resetPanel.hidden = true;
+  });
+
+// CARRINHO PERSISTENTE
+const CART_KEY = "sc_cards_cart_v1";
+
+try {
+  const saved = JSON.parse(
+    localStorage.getItem(CART_KEY) || "[]"
+  );
+
+  if (Array.isArray(saved)) {
+    carrinho.push(
+      ...saved.filter(c => c && c.id && c.title)
+    );
+  }
+} catch (erro) {
+  console.warn("Carrinho anterior indisponível", erro);
+}
+
+const atualizarCarrinhoOriginal = atualizarCarrinho;
+
+atualizarCarrinho = function() {
+  atualizarCarrinhoOriginal();
+
+  try {
+    localStorage.setItem(
+      CART_KEY,
+      JSON.stringify(carrinho)
+    );
+  } catch (erro) {
+    console.warn("Não foi possível salvar o carrinho", erro);
+  }
+};
+
+atualizarCarrinho();
+
+// FINALIZAÇÃO DE COMPRA
+document.getElementById("cart-checkout")
+  .addEventListener("click", () => {
+    if (!carrinho.length) {
+      alert("Seu carrinho está vazio.");
+      return;
+    }
+
+    alert(
+      "O carrinho está pronto. " +
+      "A finalização segura pelo Mercado Pago " +
+      "será ativada após configurar o pagamento no Supabase."
+    );
+  });
+
+// GERENCIAMENTO DE BREAKS
+const formBreak = document.getElementById("admin-break-form");
+
+document.getElementById("admin-new-break")
+  .addEventListener("click", () => {
+    formBreak.reset();
+
+    document.getElementById(
+      "break-edit-id"
+    ).value = "";
+
+    formBreak.hidden = false;
+  });
+
+document.getElementById("admin-cancel-break")
+  .addEventListener("click", () => {
+    formBreak.hidden = true;
+  });
+
+// SALVAR OU ATUALIZAR BREAK
+formBreak.addEventListener("submit", async evento => {
+  evento.preventDefault();
+
+  const mensagem = document.getElementById(
+    "admin-break-message"
+  );
+
+  const id = document.getElementById(
+    "break-edit-id"
+  ).value;
+
+  const dados = {
+    title: document.getElementById(
+      "break-title"
+    ).value.trim(),
+
+    description: document.getElementById(
+      "break-description"
+    ).value.trim(),
+
+    price: Number(
+      document.getElementById("break-price").value
+    ),
+
+    image_url: document.getElementById(
+      "break-image"
+    ).value.trim() || null,
+
+    checklist_url: document.getElementById(
+      "break-checklist"
+    ).value.trim() || null,
+
+    total_spots: Number(
+      document.getElementById("break-total").value
+    ) || 15,
+
+    status: document.getElementById(
+      "break-status"
+    ).value
+  };
+
+  if (
+    !dados.title ||
+    !Number.isFinite(dados.price) ||
+    dados.price < 0
+  ) {
+    mensagem.textContent =
+      "Confira o título e o preço.";
     return;
   }
 
-  resetMessage.textContent = "Senha alterada com sucesso!";
+  mensagem.textContent = "Salvando break...";
 
-  await cliente.auth.signOut();
+  const resultado = id
+    ? await cliente
+        .from("breaks")
+        .update(dados)
+        .eq("id", id)
+    : await cliente
+        .from("breaks")
+        .insert(dados)
+        .select("id")
+        .single();
 
-  setTimeout(() => {
-    resetPanel.hidden = true;
-    document.getElementById("auth-panel").hidden = false;
-    resetMessage.textContent = "";
-  }, 1500);
+  if (resultado.error) {
+    mensagem.textContent =
+      "Erro: " + resultado.error.message;
+    return;
+  }
+
+  mensagem.textContent =
+    "Break salvo. Confira se os números foram criados " +
+    "no banco antes de abrir as vendas.";
+
+  formBreak.hidden = true;
+
+  await carregarPainelAdmin();
+  await carregarBreaks();
+});
+
+// EDIÇÃO DOS BREAKS NO PAINEL
+const carregarPainelAdminOriginal = carregarPainelAdmin;
+
+carregarPainelAdmin = async function() {
+  await carregarPainelAdminOriginal();
+
+  const { data, error } = await cliente
+    .from("breaks")
+    .select(
+      "id,title,description,price,image_url," +
+      "checklist_url,total_spots,status"
+    )
+    .order("created_at", {
+      ascending: false
+    });
+
+  if (error) {
+    console.error("Erro ao carregar breaks:", error);
+    return;
+  }
+
+  const area = document.getElementById(
+    "admin-breaks-list"
+  );
+
+  if (!area || !data) return;
+
+  area.innerHTML = "";
+
+  for (const item of data) {
+    const div = document.createElement("div");
+    div.className = "admin-break-item";
+
+    const titulo = document.createElement("strong");
+    titulo.textContent = item.title;
+
+    const status = document.createElement("span");
+    status.textContent = item.status;
+
+    const editar = document.createElement("button");
+    editar.type = "button";
+    editar.textContent = "EDITAR";
+
+    editar.addEventListener("click", () => {
+      document.getElementById(
+        "break-edit-id"
+      ).value = item.id;
+
+      const campos = {
+        "break-title": item.title,
+        "break-description": item.description,
+        "break-price": item.price,
+        "break-image": item.image_url,
+        "break-checklist": item.checklist_url,
+        "break-total": item.total_spots,
+        "break-status": item.status
+      };
+
+      for (const [campo, valor] of Object.entries(campos)) {
+        document.getElementById(campo).value =
+          valor ?? "";
+      }
+
+      formBreak.hidden = false;
+
+      formBreak.scrollIntoView({
+        behavior: "smooth"
+      });
+    });
+
+    div.append(titulo, status, editar);
+    area.appendChild(div);
+  }
+};
+
+// INICIALIZAR SESSÃO
+atualizarSessao().catch(console.error);
+
+// LIMPAR FORMULÁRIO AO CADASTRAR NOVO CARD
+botaoNovoCard?.addEventListener("click", () => {
+  cardEmEdicao = null;
+
+  [
+    "card-title",
+    "card-description",
+    "card-price",
+    "card-image",
+    "card-serial-number"
+  ].forEach(id => {
+    document.getElementById(id).value = "";
+  });
+
+  document.getElementById(
+    "card-status"
+  ).value = "published";
+
+  document.getElementById(
+    "card-sport"
+  ).value = "futebol";
+
+  document.querySelectorAll(
+    'input[name="card-type"]'
+  ).forEach(opcao => {
+    opcao.checked = false;
+  });
+
+  document.getElementById(
+    "admin-card-message"
+  ).textContent = "";
 });
