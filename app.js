@@ -1551,7 +1551,54 @@ document.getElementById("cart-close")
 // ADICIONAR VAGA DE BREAK AO CARRINHO
 // ==========================================
 
-function adicionarVagaAoCarrinho(vaga) {
+
+async function adicionarVagaAoCarrinho(vaga) {
+  if (!usuarioAtual) {
+    mostrarTela(authPanel);
+    return;
+  }
+
+  const jaExiste = carrinho.some(
+    item => item.tipo === "break" &&
+      String(item.id) === String(vaga.id)
+  );
+
+  if (jaExiste) {
+    alert("Essa vaga já está no seu carrinho.");
+    abrirCarrinho();
+    return;
+  }
+
+  try {
+    const { data, error } = await cliente.rpc(
+      "sc_reservar_numero",
+      { p_spot_id: vaga.id }
+    );
+
+    if (error) throw error;
+
+    carrinho.push({
+      tipo: "break",
+      id: vaga.id,
+      break_id: vaga.break_id,
+      titulo: vaga.titulo,
+      nome: vaga.nome,
+      preco: Number(vaga.preco),
+      quantidade: 1,
+      reserved_until: data.reserved_until
+    });
+
+    atualizarCarrinho();
+    abrirCarrinho();
+
+  } catch (erro) {
+    alert(
+      "Não foi possível reservar essa vaga: " +
+      erro.message
+    );
+  }
+}
+
   if (!usuarioAtual) {
     alert(
       "Entre na sua conta para adicionar uma vaga ao carrinho."
