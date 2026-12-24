@@ -117,256 +117,6 @@ async function carregarBreaks() {
 
 // ABRIR DETALHES DO BREAK
 
-async function abrirBreak(id, breaks = []) {
-  const breakSelecionado = breaks.find(
-    item => String(item.id) === String(id)
-  );
-
-  if (!breakSelecionado) {
-    alert("Não foi possível encontrar esse break.");
-    return;
-  }
-
-  const formato = breakSelecionado.break_format || "numbers";
-
-  const nomesFormatos = {
-    numbers: "Por números",
-    teams: "Por times",
-    players: "Por jogadores"
-  };
-
-  lista.hidden = true;
-  detalhe.hidden = false;
-  document.body.classList.add("break-open");
-
-  conteudo.innerHTML = `
-    <div class="break-loading">
-      Carregando informações do break...
-    </div>
-  `;
-
-  try {
-    const { data: vagas, error } = await cliente
-      .from("break_spots")
-      .select(
-        "id, break_id, spot_number, slot_label, slot_price, status"
-      )
-      .eq("break_id", id)
-      .order("spot_number", { ascending: true });
-
-    if (error) throw error;
-
-    const listaVagas = vagas || [];
-
-    const totalVagas = listaVagas.length;
-    const disponiveis = listaVagas.filter(
-      vaga => vaga.status === "free"
-    ).length;
-
-    const imagem = breakSelecionado.image_url
-      ? `
-        <img
-          src="${escapar(breakSelecionado.image_url)}"
-          alt="Imagem do break"
-          class="break-detail-image"
-        >
-      `
-      : `
-        <div class="image-placeholder">
-          Imagem em breve
-        </div>
-      `;
-
-    const descricao = escapar(
-      breakSelecionado.description || ""
-    ).replace(/\n/g, "<br>");
-
-    const linkChecklist = breakSelecionado.checklist_url
-      ? `
-        <a
-          href="${escapar(breakSelecionado.checklist_url)}"
-          target="_blank"
-          rel="noopener noreferrer"
-          class="outline-button"
-        >
-          VER CHECKLIST
-        </a>
-      `
-      : "";
-
-    const cardsVagas = listaVagas.map(vaga => {
-      const nome = vaga.slot_label ||
-        `Número ${vaga.spot_number}`;
-
-      const preco = vaga.slot_price != null
-        ? Number(vaga.slot_price)
-        : Number(breakSelecionado.price || 0);
-
-      const livre = vaga.status === "free";
-
-      const statusTexto = vaga.status === "paid"
-        ? "PAGO"
-        : vaga.status === "reserved"
-          ? "RESERVADO"
-          : "DISPONÍVEL";
-
-      return `
-        <button
-          type="button"
-          class="spot-item ${escapar(vaga.status)} ${livre ? "selectable" : ""}"
-          data-spot-id="${escapar(vaga.id)}"
-          ${livre ? "" : "disabled"}
-        >
-          <span class="spot-label">
-            ${escapar(nome)}
-          </span>
-
-          <span class="spot-price">
-            R$ ${formatarPreco(preco)}
-          </span>
-
-          <small>${statusTexto}</small>
-        </button>
-      `;
-    }).join("");
-
-    conteudo.innerHTML = `
-      <div class="break-detail-layout">
-
-        <div class="break-detail-visual">
-          ${imagem}
-        </div>
-
-        <div class="break-detail-info">
-          <p class="eyebrow">
-            SC CARDS & BREAKS
-          </p>
-
-          <h2>${escapar(breakSelecionado.title)}</h2>
-
-          <p class="break-format-name">
-            ${nomesFormatos[formato] || "Por números"}
-          </p>
-
-          <div class="break-description">
-            ${descricao}
-          </div>
-
-          <p class="break-availability">
-            <strong>${disponiveis}</strong>
-            de ${totalVagas} vagas disponíveis
-          </p>
-
-          ${linkChecklist}
-        </div>
-      </div>
-
-      <section class="break-spots-section">
-        <h3>ESCOLHA SUA VAGA</h3>
-
-        <p>
-          Selecione uma vaga disponível para
-          adicionar ao carrinho.
-        </p>
-
-        <div class="spots-legend">
-          <span>⬛ Disponível</span>
-          <span>🟨 Reservado</span>
-          <span>🟩 Pago</span>
-        </div>
-
-        <div id="spots-grid" class="spots-grid">
-          ${cardsVagas || `
-            <p>
-              Nenhuma vaga cadastrada neste break.
-            </p>
-          `}
-        </div>
-
-        <p id="break-spot-feedback" role="status"></p>
-      </section>
-
-      <div class="break-bottom-actions">
-        <button
-          id="break-back-home"
-          type="button"
-          class="outline-button"
-        >
-          VOLTAR AO INÍCIO
-        </button>
-
-        <button
-          id="break-back-list"
-          type="button"
-          class="gold-button"
-        >
-          VOLTAR AOS BREAKS
-        </button>
-      </div>
-
-      <div id="similar-products"></div>
-    `;
-
-    // BOTÕES DE VOLTAR
-
-    document.getElementById("break-back-home")
-      ?.addEventListener("click", () => {
-        fecharBreak("inicio");
-      });
-
-    document.getElementById("break-back-list")
-      ?.addEventListener("click", () => {
-        fecharBreak("breaks");
-      });
-
-    // SELEÇÃO DE VAGAS
-
-    conteudo.querySelectorAll(
-      ".spot-item.free"
-    ).forEach(botao => {
-      botao.addEventListener("click", () => {
-        const vaga = listaVagas.find(
-          item => String(item.id) ===
-            String(botao.dataset.spotId)
-        );
-
-        if (!vaga) return;
-
-        const nome = vaga.slot_label ||
-          `Número ${vaga.spot_number}`;
-
-        const preco = vaga.slot_price != null
-          ? Number(vaga.slot_price)
-          : Number(breakSelecionado.price || 0);
-
-        adicionarVagaAoCarrinho({
-          id: vaga.id,
-          break_id: id,
-          titulo: breakSelecionado.title,
-          nome: nome,
-          preco: preco
-        });
-      });
-    });
-
-    // PRODUTOS SEMELHANTES
-
-    if (typeof carregarProdutosSemelhantes === "function") {
-      carregarProdutosSemelhantes(id);
-    }
-
-  } catch (erro) {
-    console.error("Erro ao abrir break:", erro);
-
-    conteudo.innerHTML = `
-      <p>
-        Não foi possível carregar as vagas.
-      </p>
-      <p>${escapar(erro.message)}</p>
-    `;
-  }
-}
-
 // BOTÃO SUPERIOR DE VOLTAR
 
 document.getElementById("back-to-breaks")
@@ -378,103 +128,8 @@ document.getElementById("back-to-breaks")
 // PRODUTOS SEMELHANTES
 // ==========================================
 
-async function carregarProdutosSemelhantes(breakAtualId) {
-  const area = document.getElementById("similar-products");
 
-  if (!area) return;
 
-  try {
-    const { data, error } = await cliente
-      .from("breaks")
-      .select("id, title, image_url, price, break_format")
-      .eq("status", "open")
-      .neq("id", breakAtualId)
-      .limit(4);
-
-    if (error) throw error;
-
-    if (!data || data.length === 0) {
-      area.innerHTML = "";
-      return;
-    }
-
-    area.innerHTML = `
-      <section class="similar-section">
-        <p class="eyebrow">CONTINUE EXPLORANDO</p>
-        <h3>OUTROS <em>BREAKS</em></h3>
-
-        <div class="similar-grid">
-          ${data.map(item => `
-            <article class="break-card similar-card">
-              ${
-                item.image_url
-                  ? `
-                    <img
-                      src="${escapar(item.image_url)}"
-                      alt="${escapar(item.title)}"
-                      loading="lazy"
-                    >
-                  `
-                  : `
-                    <div class="image-placeholder">
-                      Imagem em breve
-                    </div>
-                  `
-              }
-
-              <h4>${escapar(item.title)}</h4>
-
-              <strong>
-                R$ ${formatarPreco(item.price)}
-              </strong>
-
-              <button
-                type="button"
-                class="similar-open-break"
-                data-id="${escapar(item.id)}"
-              >
-                VER BREAK
-              </button>
-            </article>
-          `).join("")}
-        </div>
-      </section>
-    `;
-
-    area.querySelectorAll(".similar-open-break")
-      .forEach(botao => {
-        botao.addEventListener("click", async () => {
-          const id = botao.dataset.id;
-
-          const { data: novoBreak, error: erro } =
-            await cliente
-              .from("breaks")
-              .select("*")
-              .eq("id", id)
-              .eq("status", "open")
-              .single();
-
-          if (erro || !novoBreak) {
-            alert("Não foi possível abrir esse break.");
-            return;
-          }
-
-          await abrirBreak(id, [novoBreak]);
-
-          detalhe.scrollIntoView({
-            behavior: "smooth",
-            block: "start"
-          });
-        });
-      });
-
-  } catch (erro) {
-    console.error(
-      "Erro ao carregar produtos semelhantes:",
-      erro
-    );
-  }
-}
 
 // ==========================================
 // SISTEMA DE LOGIN E CADASTRO
@@ -492,7 +147,9 @@ const signupMessage = document.getElementById("signup-message");
 let usuarioAtual = null;
 let usuarioAdministrador = false;
 
+// ==========================================
 // MOSTRAR TELA ESPECÍFICA
+// ==========================================
 
 function mostrarTela(tela) {
   const telas = [
@@ -514,7 +171,9 @@ function mostrarTela(tela) {
   }
 }
 
+// ==========================================
 // ABRIR LOGIN
+// ==========================================
 
 loginButton?.addEventListener("click", () => {
   if (usuarioAtual) {
@@ -527,28 +186,36 @@ loginButton?.addEventListener("click", () => {
   mostrarTela(authPanel);
 });
 
+// ==========================================
 // FECHAR LOGIN
+// ==========================================
 
 document.getElementById("auth-close")
   ?.addEventListener("click", () => {
     mostrarTela(null);
   });
 
+// ==========================================
 // ABRIR CADASTRO
+// ==========================================
 
 document.getElementById("register-submit")
   ?.addEventListener("click", () => {
     mostrarTela(signupPanel);
   });
 
+// ==========================================
 // VOLTAR AO LOGIN
+// ==========================================
 
 document.getElementById("signup-back")
   ?.addEventListener("click", () => {
     mostrarTela(authPanel);
   });
 
+// ==========================================
 // ENTRAR NA CONTA
+// ==========================================
 
 document.getElementById("login-submit")
   ?.addEventListener("click", async () => {
@@ -586,7 +253,9 @@ document.getElementById("login-submit")
     await atualizarSessao();
   });
 
+// ==========================================
 // CRIAR CONTA
+// ==========================================
 
 document.getElementById("signup-submit")
   ?.addEventListener("click", async () => {
@@ -1307,7 +976,7 @@ async function carregarPainelAdmin() {
       `).join("")}
     `;
 
-    if (breaks.some(item => item.id === selecionado)) {
+    if (breaks.some(item => String(item.id) === selecionado)) {
       seletor.value = selecionado;
     }
   }
@@ -1335,6 +1004,10 @@ const adminFeedback = document.getElementById(
 
 let vagaAdminSelecionada = null;
 
+// ==========================================
+// CARREGAR NÚMEROS DO BREAK
+// ==========================================
+
 async function carregarNumerosAdmin() {
   if (!usuarioAdministrador) return;
 
@@ -1357,7 +1030,7 @@ async function carregarNumerosAdmin() {
   const { data, error } = await cliente
     .from("break_spots")
     .select(
-      "id, spot_number, slot_label, slot_price, status, reserved_name"
+      "id, spot_number, slot_label, slot_price, status, reserved_name, reserved_until"
     )
     .eq("break_id", breakId)
     .order("spot_number", { ascending: true });
@@ -1381,6 +1054,10 @@ async function carregarNumerosAdmin() {
             ? "reserved"
             : "free";
 
+        const reservaTemporaria =
+          status === "reserved" &&
+          vaga.reserved_until !== null;
+
         return `
           <button
             type="button"
@@ -1401,6 +1078,10 @@ async function carregarNumerosAdmin() {
 
             ${vaga.reserved_name
               ? `<small>${escapar(vaga.reserved_name)}</small>`
+              : ""}
+
+            ${reservaTemporaria
+              ? `<small>Reserva temporária</small>`
               : ""}
           </button>
         `;
@@ -1469,9 +1150,21 @@ async function alterarStatusVaga(novoStatus) {
 
   const dados = {
     status: novoStatus,
+
     reserved_name: novoStatus === "free"
       ? null
-      : nome || vagaAdminSelecionada.reserved_name || null
+      : nome || vagaAdminSelecionada.reserved_name || null,
+
+    // Reservas manuais não expiram.
+    reserved_until: null,
+
+    // Remove o vínculo de uma reserva temporária anterior.
+    buyer_id: null,
+
+    // Ao liberar, limpa a data anterior.
+    reserved_at: novoStatus === "free"
+      ? null
+      : new Date().toISOString()
   };
 
   adminFeedback.textContent = "Salvando alteração...";
@@ -1491,11 +1184,15 @@ async function alterarStatusVaga(novoStatus) {
     novoStatus === "paid"
       ? "Vaga marcada como paga!"
       : novoStatus === "reserved"
-        ? "Vaga reservada com sucesso!"
+        ? "Vaga reservada sem prazo de expiração!"
         : "Vaga liberada!";
 
   await carregarNumerosAdmin();
 }
+
+// ==========================================
+// BOTÕES DO PAINEL ADMINISTRATIVO
+// ==========================================
 
 document.getElementById("admin-reserve-button")
   ?.addEventListener("click", () => {
@@ -1521,11 +1218,14 @@ const carrinho = [];
 const cartOverlay = document.getElementById("cart-overlay");
 const cartItems = document.getElementById("cart-items");
 const cartCount = document.getElementById("cartCount");
+
 const cartTotalValue = document.getElementById(
   "cart-total-value"
 );
 
+// ==========================================
 // ABRIR CARRINHO
+// ==========================================
 
 function abrirCarrinho() {
   if (cartOverlay) {
@@ -1533,7 +1233,9 @@ function abrirCarrinho() {
   }
 }
 
+// ==========================================
 // FECHAR CARRINHO
+// ==========================================
 
 function fecharCarrinho() {
   if (cartOverlay) {
@@ -1551,11 +1253,10 @@ document.getElementById("cart-close")
 // ADICIONAR VAGA DE BREAK AO CARRINHO
 // ==========================================
 
-
 async function adicionarVagaAoCarrinho(vaga) {
   if (!usuarioAtual) {
     mostrarTela(authPanel);
-    return;
+    return false;
   }
 
   const jaExiste = carrinho.some(
@@ -1566,7 +1267,7 @@ async function adicionarVagaAoCarrinho(vaga) {
   if (jaExiste) {
     alert("Essa vaga já está no seu carrinho.");
     abrirCarrinho();
-    return;
+    return false;
   }
 
   try {
@@ -1577,6 +1278,12 @@ async function adicionarVagaAoCarrinho(vaga) {
 
     if (error) throw error;
 
+    if (data?.success === false) {
+      throw new Error(
+        data.message || "A vaga não está disponível."
+      );
+    }
+
     carrinho.push({
       tipo: "break",
       id: vaga.id,
@@ -1585,52 +1292,19 @@ async function adicionarVagaAoCarrinho(vaga) {
       nome: vaga.nome,
       preco: Number(vaga.preco),
       quantidade: 1,
-      reserved_until: data.reserved_until
+      reserved_until: data?.reserved_until || null
     });
 
     atualizarCarrinho();
     abrirCarrinho();
-
+    return true;
   } catch (erro) {
     alert(
       "Não foi possível reservar essa vaga: " +
       erro.message
     );
+    return false;
   }
-}
-
-  if (!usuarioAtual) {
-    alert(
-      "Entre na sua conta para adicionar uma vaga ao carrinho."
-    );
-
-    mostrarTela(authPanel);
-    return;
-  }
-
-  const jaExiste = carrinho.some(
-    item => item.tipo === "break" &&
-      String(item.id) === String(vaga.id)
-  );
-
-  if (jaExiste) {
-    alert("Essa vaga já está no seu carrinho.");
-    abrirCarrinho();
-    return;
-  }
-
-  carrinho.push({
-    tipo: "break",
-    id: vaga.id,
-    break_id: vaga.break_id,
-    titulo: vaga.titulo,
-    nome: vaga.nome,
-    preco: Number(vaga.preco),
-    quantidade: 1
-  });
-
-  atualizarCarrinho();
-  abrirCarrinho();
 }
 
 // ==========================================
@@ -1674,42 +1348,116 @@ function atualizarCarrinho() {
   }
 
   cartItems.innerHTML = carrinho.map(
-    (item, indice) => `
-      <div class="cart-item">
-        <div class="cart-item-info">
-          <strong>${escapar(item.titulo)}</strong>
+    (item, indice) => {
+      const vencimento =
+        item.tipo === "break" && item.reserved_until
+          ? new Date(item.reserved_until)
+          : null;
 
-          <p>
-            ${item.tipo === "break"
-              ? escapar(item.nome)
-              : "Card colecionável"}
-          </p>
+      const vencimentoValido =
+        vencimento &&
+        !Number.isNaN(vencimento.getTime());
 
-          <span>
-            R$ ${formatarPreco(
-              item.preco * item.quantidade
-            )}
-          </span>
+      return `
+        <div class="cart-item">
+          <div class="cart-item-info">
+            <strong>${escapar(item.titulo)}</strong>
+
+            <p>
+              ${item.tipo === "break"
+                ? escapar(item.nome)
+                : "Card colecionável"}
+            </p>
+
+            <span>
+              R$ ${formatarPreco(
+                item.preco * item.quantidade
+              )}
+            </span>
+
+            ${vencimentoValido
+              ? `
+                <small class="cart-reservation-time">
+                  Reserva até ${vencimento.toLocaleTimeString(
+                    "pt-BR",
+                    {
+                      hour: "2-digit",
+                      minute: "2-digit"
+                    }
+                  )}
+                </small>
+              `
+              : ""}
+          </div>
+
+          <button
+            type="button"
+            class="remove-from-cart"
+            data-index="${indice}"
+          >
+            REMOVER
+          </button>
         </div>
-
-        <button
-          type="button"
-          class="remove-from-cart"
-          data-index="${indice}"
-        >
-          REMOVER
-        </button>
-      </div>
-    `
+      `;
+    }
   ).join("");
+
+  // ========================================
+  // REMOVER ITEM E LIBERAR RESERVA
+  // ========================================
 
   cartItems.querySelectorAll(".remove-from-cart")
     .forEach(botao => {
-      botao.addEventListener("click", () => {
+      botao.addEventListener("click", async () => {
         const indice = Number(botao.dataset.index);
+        const item = carrinho[indice];
 
-        carrinho.splice(indice, 1);
-        atualizarCarrinho();
+        if (!item) return;
+
+        botao.disabled = true;
+        botao.textContent = "REMOVENDO...";
+
+        try {
+          if (item.tipo === "break") {
+            const { data, error } = await cliente.rpc(
+              "sc_liberar_numero",
+              { p_spot_id: item.id }
+            );
+
+            if (error) throw error;
+
+            if (data?.success === false) {
+              throw new Error(
+                data.message ||
+                "Não foi possível liberar a reserva."
+              );
+            }
+          }
+
+          const indiceAtual = carrinho.indexOf(item);
+
+          if (indiceAtual !== -1) {
+            carrinho.splice(indiceAtual, 1);
+          }
+
+          atualizarCarrinho();
+
+          if (
+            item.tipo === "break" &&
+            typeof carregarBreaks === "function"
+          ) {
+            await carregarBreaks();
+          }
+
+        } catch (erro) {
+          alert(
+            "Não foi possível remover o item: " +
+            erro.message
+          );
+
+          botao.disabled = false;
+          botao.textContent = "REMOVER";
+        }
       });
     });
 }
@@ -1732,7 +1480,7 @@ document.getElementById("cart-checkout")
     }
 
     alert(
-      "O pagamento pelo Mercado Pago ainda está sendo configurado. Nenhuma reserva ou cobrança foi realizada."
+      "O pagamento pelo Mercado Pago ainda está sendo configurado. As vagas adicionadas foram reservadas temporariamente, mas nenhuma cobrança foi realizada."
     );
   });
 
@@ -1848,9 +1596,6 @@ function renderizarCardsLoja() {
         if (!card) return;
 
         if (!usuarioAtual) {
-          alert(
-            "Entre na sua conta para adicionar cards ao carrinho."
-          );
           mostrarTela(authPanel);
           return;
         }
@@ -2258,7 +2003,9 @@ const resetPasswordMessage = document.getElementById(
   "reset-password-message"
 );
 
+// ==========================================
 // SOLICITAR E-MAIL DE RECUPERAÇÃO
+// ==========================================
 
 document.getElementById("forgot-password")
   ?.addEventListener("click", async () => {
@@ -2369,7 +2116,10 @@ document.getElementById("save-new-password")
       "Senha atualizada com sucesso!";
 
     setTimeout(() => {
-      resetPasswordPanel.hidden = true;
+      if (resetPasswordPanel) {
+        resetPasswordPanel.hidden = true;
+      }
+
       atualizarSessao();
     }, 1500);
   });
@@ -2407,145 +2157,193 @@ document.addEventListener("DOMContentLoaded", () => {
 });
 
 // ==========================================
-// FIM DO APP.JS
 // SC CARDS & BREAKS
+// FIM DO BLOCO PRINCIPAL
 // ==========================================
 
-/* ==========================================
-   SC CARDS & BREAKS
-   CORREÇÃO DA TELA DO BREAK
-   E SELEÇÃO DE VAGAS
-   ========================================== */
+// ==========================================
+// SC CARDS & BREAKS
+// JANELA DE CONFIRMAÇÃO DE VAGA
+// ==========================================
 
-const scEstilo = document.createElement("style");
-scEstilo.textContent = `
-  .break-product-section {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-    gap: 30px;
-    align-items: start;
-    margin: 24px 0 35px;
+const scSelectionOverlay = document.createElement("div");
+
+scSelectionOverlay.className = "sc-selection-overlay";
+scSelectionOverlay.hidden = true;
+
+scSelectionOverlay.innerHTML = `
+  <div class="sc-selection-box"
+       role="dialog"
+       aria-modal="true"
+       aria-labelledby="sc-selection-title">
+
+    <p class="eyebrow">SC CARDS & BREAKS</p>
+
+    <h3 id="sc-selection-title">
+      CONFIRMAR SELEÇÃO
+    </h3>
+
+    <p id="sc-selection-break"></p>
+
+    <h3 id="sc-selection-name"></h3>
+
+    <div
+      class="sc-selection-price"
+      id="sc-selection-price"
+    ></div>
+
+    <p
+      class="sc-selection-message"
+      id="sc-selection-message"
+    >
+      Confira sua escolha antes de continuar.
+    </p>
+
+    <div class="sc-selection-actions">
+
+      <button
+        type="button"
+        id="sc-selection-confirm"
+        class="sc-selection-confirm"
+      >
+        ADICIONAR AO CARRINHO
+      </button>
+
+      <button
+        type="button"
+        id="sc-selection-cancel"
+        class="sc-selection-cancel"
+      >
+        CANCELAR
+      </button>
+
+    </div>
+  </div>
+`;
+
+// ==========================================
+// INSERIR JANELA NA PÁGINA
+// ==========================================
+
+document.body.appendChild(scSelectionOverlay);
+
+// ==========================================
+// VAGA SELECIONADA
+// ==========================================
+
+let scVagaSelecionada = null;
+
+// ==========================================
+// ABRIR JANELA DE CONFIRMAÇÃO
+// ==========================================
+
+function scAbrirSelecao(vaga) {
+  if (!vaga || !vaga.id) return;
+
+  scVagaSelecionada = vaga;
+
+  document.getElementById(
+    "sc-selection-break"
+  ).textContent = vaga.titulo || "";
+
+  document.getElementById(
+    "sc-selection-name"
+  ).textContent = vaga.nome || "";
+
+  document.getElementById(
+    "sc-selection-price"
+  ).textContent =
+    `R$ ${formatarPreco(vaga.preco)}`;
+
+  document.getElementById(
+    "sc-selection-message"
+  ).textContent =
+    "Ao adicionar ao carrinho, a vaga será reservada por 15 minutos.";
+
+  scSelectionOverlay.hidden = false;
+}
+
+// ==========================================
+// FECHAR JANELA
+// ==========================================
+
+function scFecharSelecao() {
+  scSelectionOverlay.hidden = true;
+  scVagaSelecionada = null;
+}
+
+// ==========================================
+// BOTÃO CANCELAR
+// ==========================================
+
+document.getElementById("sc-selection-cancel")
+  ?.addEventListener("click", scFecharSelecao);
+
+// ==========================================
+// FECHAR AO CLICAR FORA
+// ==========================================
+
+scSelectionOverlay.addEventListener(
+  "click",
+  evento => {
+    if (evento.target === scSelectionOverlay) {
+      scFecharSelecao();
+    }
   }
+);
 
-  .break-product-image {
-    display: block;
-    width: 100%;
-    max-width: 100%;
-    height: auto;
-    max-height: 430px;
-    object-fit: contain;
-    border-radius: 16px;
-    background: #151515;
-  }
+// ==========================================
+// CONFIRMAR VAGA
+// ==========================================
 
-  .break-info {
-    min-width: 0;
-  }
+document.getElementById("sc-selection-confirm")
+  ?.addEventListener("click", async () => {
+    const vaga = scVagaSelecionada;
 
-  .break-info h2 {
-    overflow-wrap: anywhere;
-  }
+    if (!vaga) return;
 
-  .break-top {
-    margin-bottom: 20px;
-  }
+    if (!usuarioAtual) {
+      scFecharSelecao();
+      mostrarTela(authPanel);
+      return;
+    }
 
-  .break-navigation,
-  .break-bottom-actions {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 12px;
-    margin: 18px 0;
-  }
+    const botao = document.getElementById(
+      "sc-selection-confirm"
+    );
 
-  .break-navigation button,
-  .break-bottom-actions button {
-    border: 1px solid #d6ad57;
-    border-radius: 10px;
-    background: #151515;
-    color: #eac878;
-    padding: 12px 18px;
-    font-weight: 700;
-    cursor: pointer;
-  }
+    if (botao.disabled) return;
 
-  .break-how,
-  .pots-container,
-  .spots-section,
-  .related-section {
-    margin: 30px 0;
-  }
+    botao.disabled = true;
+    botao.textContent = "RESERVANDO...";
 
-  .pots-container {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 18px;
-  }
+    try {
+      // A função da Parte 8 faz a reserva
+      // no Supabase e adiciona ao carrinho.
+      const sucesso = await adicionarVagaAoCarrinho(vaga);
 
-  .pot-card {
-    background: #141414;
-    border: 1px solid #30291d;
-    border-radius: 16px;
-    padding: 22px;
-  }
+      if (sucesso === true) {
+  scFecharSelecao();
+}
 
-  .pot-card ul {
-    padding-left: 20px;
-    line-height: 1.9;
-  }
+    } finally {
+      botao.disabled = false;
+      botao.textContent = "ADICIONAR AO CARRINHO";
+    }
+  });
 
-  #spots-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(115px, 1fr));
-    gap: 12px;
-    margin-top: 20px;
-  }
+// ==========================================
+// ESTILO DA JANELA
+// ==========================================
 
-  #spots-grid .spot-item {
-    min-height: 95px;
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-    align-items: center;
-    gap: 6px;
-    padding: 12px 8px;
-    border-radius: 12px;
-    border: 1px solid #51452c;
-    background: #171717;
-    color: #f5f1e9;
-    font: inherit;
-    text-align: center;
-    overflow-wrap: anywhere;
-  }
+const scSelectionStyle = document.createElement("style");
 
-  #spots-grid .spot-item.free {
-    cursor: pointer;
-    border-color: #a68b53;
-  }
-
-  #spots-grid .spot-item.free:hover {
-    background: #292216;
-  }
-
-  #spots-grid .spot-item.reserved,
-  #spots-grid .spot-item.paid {
-    opacity: .55;
-    cursor: not-allowed;
-  }
-
-  #spots-grid .spot-item strong {
-    font-size: 14px;
-  }
-
-  #spots-grid .spot-item small {
-    color: #d6ad57;
-  }
-
+scSelectionStyle.textContent = `
   .sc-selection-overlay {
     position: fixed;
     inset: 0;
     z-index: 9999;
-    background: rgba(0,0,0,.84);
+    background: rgba(0, 0, 0, .84);
     display: flex;
     justify-content: center;
     align-items: center;
@@ -2557,7 +2355,6 @@ scEstilo.textContent = `
   }
 
   .sc-selection-box {
-    position: relative;
     width: 100%;
     max-width: 410px;
     padding: 28px;
@@ -2602,6 +2399,11 @@ scEstilo.textContent = `
     border: none;
   }
 
+  .sc-selection-confirm:disabled {
+    opacity: .6;
+    cursor: wait;
+  }
+
   .sc-selection-cancel {
     background: transparent;
     color: #eee;
@@ -2612,196 +2414,14 @@ scEstilo.textContent = `
     color: #d9d2c5;
     font-size: 13px;
   }
-
-  @media (max-width: 700px) {
-    .break-product-section,
-    .pots-container {
-      grid-template-columns: 1fr;
-    }
-
-    .break-product-image {
-      max-height: 290px;
-    }
-
-    #spots-grid {
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: 8px;
-    }
-
-    .break-navigation button,
-    .break-bottom-actions button {
-      flex: 1;
-      font-size: 12px;
-    }
-  }
-`;
-document.head.appendChild(scEstilo);
-
-
-/* JANELA DE SELEÇÃO */
-
-const scSelectionOverlay = document.createElement("div");
-scSelectionOverlay.className = "sc-selection-overlay";
-scSelectionOverlay.hidden = true;
-
-scSelectionOverlay.innerHTML = `
-  <div class="sc-selection-box"
-       role="dialog"
-       aria-modal="true"
-       aria-labelledby="sc-selection-title">
-
-    <p class="eyebrow">SC CARDS & BREAKS</p>
-
-    <h3 id="sc-selection-title">
-      CONFIRMAR SELEÇÃO
-    </h3>
-
-    <p id="sc-selection-break"></p>
-
-    <h3 id="sc-selection-name"></h3>
-
-    <div class="sc-selection-price"
-         id="sc-selection-price"></div>
-
-    <p class="sc-selection-message"
-       id="sc-selection-message">
-      Confira sua escolha antes de continuar.
-    </p>
-
-    <div class="sc-selection-actions">
-      <button type="button"
-              id="sc-selection-confirm"
-              class="sc-selection-confirm">
-        ADICIONAR AO CARRINHO
-      </button>
-
-      <button type="button"
-              id="sc-selection-cancel"
-              class="sc-selection-cancel">
-        CANCELAR
-      </button>
-    </div>
-  </div>
 `;
 
-document.getElementById("sc-selection-confirm")
-  .addEventListener("click", async () => {
-    const vaga = scVagaSelecionada;
-    if (!vaga) return;
+document.head.appendChild(scSelectionStyle);
 
-    if (!usuarioAtual) {
-      scFecharSelecao();
-      mostrarTela(authPanel);
-      return;
-    }
-
-    const botao = document.getElementById(
-      "sc-selection-confirm"
-    );
-
-    if (botao.disabled) return;
-    botao.disabled = true;
-
-    try {
-      const jaExiste = carrinho.some(item =>
-        item.tipo === "break" &&
-        String(item.id) === String(vaga.id)
-      );
-
-      if (jaExiste) {
-        alert("Essa vaga já está no seu carrinho.");
-        scFecharSelecao();
-        return;
-      }
-
-      const { data, error } = await cliente.rpc(
-        "sc_reservar_numero",
-        { p_spot_id: vaga.id }
-      );
-
-      if (error) throw error;
-
-      if (data?.success === false || data?.error) {
-        throw new Error(
-          data.message || data.error ||
-          "Não foi possível reservar a vaga."
-        );
-      }
-
-      carrinho.push({
-        tipo: "break",
-        id: vaga.id,
-        break_id: vaga.break_id,
-        titulo: vaga.titulo,
-        nome: vaga.nome,
-        preco: Number(vaga.preco),
-        quantidade: 1,
-        reserved_until: data?.reserved_until || null
-      });
-
-      atualizarCarrinho();
-      scFecharSelecao();
-
-    } catch (erro) {
-      alert(
-        "Não foi possível reservar a vaga: " +
-        erro.message
-      );
-      console.error(erro);
-    } finally {
-      botao.disabled = false;
-    }
-  });
-
-        .select("status")
-        .eq("id", vaga.id)
-        .single();
-
-      if (error) throw error;
-
-      if (!data || data.status !== "free") {
-        alert("Essa vaga não está mais disponível.");
-        scFecharSelecao();
-        return;
-      }
-
-      const jaExiste = carrinho.some(item =>
-        item.tipo === "break" &&
-        String(item.id) === String(vaga.id)
-      );
-
-      if (jaExiste) {
-        alert("Essa vaga já está no seu carrinho.");
-        scFecharSelecao();
-        return;
-      }
-
-      carrinho.push({
-        tipo: "break",
-        id: vaga.id,
-        break_id: vaga.break_id,
-        titulo: vaga.titulo,
-        nome: vaga.nome,
-        preco: Number(vaga.preco),
-        quantidade: 1
-      });
-
-      atualizarCarrinho();
-      scFecharSelecao();
-
-      // O carrinho não abre automaticamente.
-      // O comprador pode continuar escolhendo vagas.
-
-    } catch (erro) {
-      alert("Não foi possível verificar a vaga. Tente novamente.");
-      console.error(erro);
-    } finally {
-      botao.disabled = false;
-    }
-  });
-
-
-/* TELA DO BREAK NO VISUAL ANTERIOR */
+// ==========================================
+// SC CARDS & BREAKS
+// TELA DE DETALHES DO BREAK
+// ==========================================
 
 async function abrirBreak(id, breaks = []) {
   const item = breaks.find(
@@ -2817,7 +2437,9 @@ async function abrirBreak(id, breaks = []) {
 
   lista.hidden = true;
   detalhe.hidden = false;
+
   document.body.classList.add("break-open");
+
   detalhe.scrollTop = 0;
 
   const formato = item.break_format || "numbers";
@@ -2828,26 +2450,48 @@ async function abrirBreak(id, breaks = []) {
     players: "Jogadores"
   };
 
+  // ========================================
+  // IMAGEM DO BREAK
+  // ========================================
+
   const imagem = item.image_url
-    ? `<img src="${escapar(item.image_url)}"
-            alt="${escapar(item.title)}"
-            class="break-product-image">`
-    : `<div class="image-placeholder">
-         Imagem em breve
-       </div>`;
+    ? `
+      <img
+        src="${escapar(item.image_url)}"
+        alt="${escapar(item.title)}"
+        class="break-product-image"
+      >
+    `
+    : `
+      <div class="image-placeholder">
+        Imagem em breve
+      </div>
+    `;
+
+  // ========================================
+  // CHECKLIST
+  // ========================================
 
   const checklist = item.checklist_url
-    ? `<a class="outline-button"
-          href="${escapar(item.checklist_url)}"
-          target="_blank"
-          rel="noopener noreferrer">
-         VER CHECKLIST
-       </a>`
+    ? `
+      <a
+        class="outline-button"
+        href="${escapar(item.checklist_url)}"
+        target="_blank"
+        rel="noopener noreferrer"
+      >
+        VER CHECKLIST
+      </a>
+    `
     : "";
 
   const descricao = escapar(
     item.description || ""
   ).replace(/\n/g, "<br>");
+
+  // ========================================
+  // POTES DO BREAK MERLIN UEFA
+  // ========================================
 
   const temPotes =
     formato === "numbers" &&
@@ -2856,8 +2500,12 @@ async function abrirBreak(id, breaks = []) {
 
   const secaoPotes = temPotes ? `
     <section class="break-how">
-      <span class="eyebrow">ENTENDA O PROCESSO</span>
+      <span class="eyebrow">
+        ENTENDA O PROCESSO
+      </span>
+
       <h3>Como funciona o break?</h3>
+
       <p>
         Cada número recebe dois times sorteados:
         um do Pote A e outro do Pote B.
@@ -2865,9 +2513,14 @@ async function abrirBreak(id, breaks = []) {
     </section>
 
     <div class="pots-container">
+
       <section class="pot-card">
-        <span class="eyebrow">PRIMEIRO SORTEIO</span>
+        <span class="eyebrow">
+          PRIMEIRO SORTEIO
+        </span>
+
         <h3>POTE A</h3>
+
         <ul>
           ${poteA.map(time =>
             `<li>${escapar(time)}</li>`
@@ -2876,35 +2529,57 @@ async function abrirBreak(id, breaks = []) {
       </section>
 
       <section class="pot-card">
-        <span class="eyebrow">SEGUNDO SORTEIO</span>
+        <span class="eyebrow">
+          SEGUNDO SORTEIO
+        </span>
+
         <h3>POTE B</h3>
+
         <ul>
           ${poteB.map(time =>
             `<li>${escapar(time)}</li>`
           ).join("")}
         </ul>
       </section>
+
     </div>
   ` : "";
 
+  // ========================================
+  // MONTAR TELA DO BREAK
+  // ========================================
+
   conteudo.innerHTML = `
     <div class="break-top">
+
       <div class="break-navigation">
-        <button type="button" id="sc-go-home">
+
+        <button
+          type="button"
+          id="sc-go-home"
+        >
           ← VOLTAR AO INÍCIO
         </button>
 
-        <button type="button" id="sc-back-breaks">
+        <button
+          type="button"
+          id="sc-back-breaks"
+        >
           ← VOLTAR AOS BREAKS
         </button>
+
       </div>
     </div>
 
     <div class="break-product-section">
+
       ${imagem}
 
       <div class="break-info">
-        <span class="eyebrow">SC CARDS & BREAKS</span>
+
+        <span class="eyebrow">
+          SC CARDS & BREAKS
+        </span>
 
         <h2>${escapar(item.title)}</h2>
 
@@ -2915,7 +2590,10 @@ async function abrirBreak(id, breaks = []) {
         </div>
 
         <p>
-          Formato: ${escapar(nomesFormatos[formato] || "Números")}
+          Formato:
+          ${escapar(
+            nomesFormatos[formato] || "Números"
+          )}
         </p>
 
         <p id="sc-break-availability">
@@ -2923,12 +2601,14 @@ async function abrirBreak(id, breaks = []) {
         </p>
 
         ${checklist}
+
       </div>
     </div>
 
     ${secaoPotes}
 
     <section class="spots-section">
+
       <span class="eyebrow">
         GARANTA SUA PARTICIPAÇÃO
       </span>
@@ -2944,19 +2624,29 @@ async function abrirBreak(id, breaks = []) {
       <div id="spots-grid">
         Carregando vagas...
       </div>
+
     </section>
 
     <div class="break-bottom-actions">
-      <button type="button" id="sc-bottom-home">
+
+      <button
+        type="button"
+        id="sc-bottom-home"
+      >
         VOLTAR AO INÍCIO
       </button>
 
-      <button type="button" id="sc-bottom-breaks">
+      <button
+        type="button"
+        id="sc-bottom-breaks"
+      >
         VOLTAR AOS BREAKS
       </button>
+
     </div>
 
     <section class="related-section">
+
       <span class="eyebrow">
         CONTINUE EXPLORANDO
       </span>
@@ -2964,42 +2654,83 @@ async function abrirBreak(id, breaks = []) {
       <h3>Você também pode gostar</h3>
 
       <div id="similar-products"></div>
+
     </section>
   `;
 
+  // ========================================
+  // BOTÕES DE VOLTAR
+  // ========================================
+
   document.getElementById("sc-go-home")
-    .addEventListener("click", () => fecharBreak("inicio"));
+    ?.addEventListener(
+      "click",
+      () => fecharBreak("inicio")
+    );
 
   document.getElementById("sc-back-breaks")
-    .addEventListener("click", () => fecharBreak("breaks"));
+    ?.addEventListener(
+      "click",
+      () => fecharBreak("breaks")
+    );
 
   document.getElementById("sc-bottom-home")
-    .addEventListener("click", () => fecharBreak("inicio"));
+    ?.addEventListener(
+      "click",
+      () => fecharBreak("inicio")
+    );
 
   document.getElementById("sc-bottom-breaks")
-    .addEventListener("click", () => fecharBreak("breaks"));
+    ?.addEventListener(
+      "click",
+      () => fecharBreak("breaks")
+    );
+
+  // ========================================
+  // CARREGAR VAGAS DO SUPABASE
+  // ========================================
 
   try {
     const { data, error } = await cliente
       .from("break_spots")
       .select(
-        "id, break_id, spot_number, slot_label, slot_price, status"
+        "id, break_id, spot_number, slot_label, slot_price, status, reserved_until"
       )
       .eq("break_id", id)
-      .order("spot_number", { ascending: true });
+      .order("spot_number", {
+        ascending: true
+      });
 
     if (error) throw error;
 
     const vagas = data || [];
+
+    // ======================================
+    // CONTAR VAGAS DISPONÍVEIS
+    // ======================================
+
     const livres = vagas.filter(
       vaga => vaga.status === "free"
     ).length;
 
-    document.getElementById("sc-break-availability")
-      .textContent =
-        `${livres} de ${vagas.length} vagas disponíveis`;
+    const disponibilidade = document.getElementById(
+      "sc-break-availability"
+    );
 
-    const grade = document.getElementById("spots-grid");
+    if (disponibilidade) {
+      disponibilidade.textContent =
+        `${livres} de ${vagas.length} vagas disponíveis`;
+    }
+
+    const grade = document.getElementById(
+      "spots-grid"
+    );
+
+    if (!grade) return;
+
+    // ======================================
+    // EXIBIR OS NÚMEROS
+    // ======================================
 
     grade.innerHTML = vagas.length
       ? vagas.map(vaga => {
@@ -3026,12 +2757,24 @@ async function abrirBreak(id, breaks = []) {
               ${livre ? "" : "disabled"}
             >
               <strong>${escapar(nome)}</strong>
-              <span>R$ ${formatarPreco(preco)}</span>
+
+              <span>
+                R$ ${formatarPreco(preco)}
+              </span>
+
               <small>${status}</small>
             </button>
           `;
         }).join("")
-      : "<p>Nenhuma vaga cadastrada.</p>";
+      : `
+        <p>
+          Nenhuma vaga cadastrada.
+        </p>
+      `;
+
+    // ======================================
+    // CLICAR EM UM NÚMERO LIVRE
+    // ======================================
 
     grade.querySelectorAll(".spot-item.free")
       .forEach(botao => {
@@ -3050,6 +2793,9 @@ async function abrirBreak(id, breaks = []) {
             ? Number(vaga.slot_price)
             : Number(item.price || 0);
 
+          // A janela da Parte 11 recebe
+          // as informações da vaga escolhida.
+
           scAbrirSelecao({
             id: vaga.id,
             break_id: id,
@@ -3061,9 +2807,14 @@ async function abrirBreak(id, breaks = []) {
       });
 
   } catch (erro) {
-    console.error("Erro nas vagas:", erro);
+    console.error(
+      "Erro ao carregar vagas:",
+      erro
+    );
 
-    const grade = document.getElementById("spots-grid");
+    const grade = document.getElementById(
+      "spots-grid"
+    );
 
     if (grade) {
       grade.textContent =
@@ -3072,161 +2823,295 @@ async function abrirBreak(id, breaks = []) {
     }
   }
 
-  carregarProdutosSemelhantes(id);
+  // ========================================
+  // PRODUTOS SEMELHANTES
+  // ========================================
+
+  if (
+    typeof carregarProdutosSemelhantes === "function"
+  ) {
+    carregarProdutosSemelhantes(id);
+  }
 }
 
-/* FIM DA CORREÇÃO */
+// ==========================================
+// FIM DA TELA DE DETALHES DO BREAK
+// ==========================================
 
-/* ==========================================
-   SC CARDS & BREAKS
-   MELHORIAS COMPLETAS DA TELA DO BREAK
-   ========================================== */
+// ==========================================
+// SC CARDS & BREAKS
+// MELHORIAS VISUAIS DA TELA DO BREAK
+// ==========================================
 
 (function () {
-  const css = document.createElement("style");
+  const scVisualBreak = document.createElement("style");
 
-  css.textContent = `
-    /* NAVEGAÇÃO NO TOPO */
+  scVisualBreak.textContent = `
+
+    /* =====================================
+       NAVEGAÇÃO NO TOPO
+       ===================================== */
 
     body.break-open .break-top {
-      position: sticky !important;
-      top: 0 !important;
-      z-index: 950 !important;
-      background: rgba(9,9,9,.98) !important;
-      padding: 12px 8px !important;
-      margin: 0 0 24px !important;
+      position: sticky;
+      top: 0;
+      z-index: 950;
+      background: rgba(9, 9, 9, .98);
+      padding: 12px 8px;
+      margin: 0 0 24px;
       border-bottom: 1px solid #443720;
       backdrop-filter: blur(12px);
     }
 
     body.break-open .break-navigation {
-      display: flex !important;
-      gap: 10px !important;
-      margin: 0 !important;
+      display: flex;
+      gap: 10px;
+      margin: 0;
     }
 
     body.break-open .break-navigation button {
       flex: 1;
       min-width: 0;
-      padding: 13px 8px !important;
-      border-radius: 10px !important;
-      font-size: 12px !important;
-      font-weight: 800 !important;
+      padding: 13px 8px;
+      border-radius: 10px;
+      font-size: 12px;
+      font-weight: 800;
       cursor: pointer;
+      transition: background .2s, color .2s;
     }
 
     body.break-open #sc-go-home {
-      background: #151515 !important;
-      border: 1px solid #d6ad57 !important;
-      color: #d6ad57 !important;
+      background: #151515;
+      border: 1px solid #d6ad57;
+      color: #d6ad57;
+    }
+
+    body.break-open #sc-go-home:hover {
+      background: #292216;
     }
 
     body.break-open #sc-back-breaks {
-      background: #d6ad57 !important;
-      border: 1px solid #d6ad57 !important;
-      color: #111 !important;
+      background: #d6ad57;
+      border: 1px solid #d6ad57;
+      color: #111;
     }
 
-    body.break-open .break-bottom-actions {
-      display: none !important;
+    body.break-open #sc-back-breaks:hover {
+      background: #e8c578;
     }
 
-    /* IMAGEM DO BREAK */
+    /* =====================================
+       IMAGEM E INFORMAÇÕES DO BREAK
+       ===================================== */
 
     body.break-open .break-product-section {
       display: grid;
-      grid-template-columns: minmax(0,1fr) minmax(0,1fr);
+      grid-template-columns:
+        minmax(0, 1fr) minmax(0, 1fr);
       gap: 26px;
       align-items: start;
+      margin: 24px 0 35px;
     }
 
     body.break-open .break-product-image {
+      display: block;
       width: 100%;
       max-width: 100%;
       max-height: 430px;
       height: auto;
       object-fit: contain;
       border-radius: 16px;
+      background: #151515;
     }
 
-    /* POTES */
-
-    .sc-potes-section {
-      margin: 34px 0;
+    body.break-open .break-info {
+      min-width: 0;
     }
 
-    .sc-potes-section h3 {
+    body.break-open .break-info h2 {
+      overflow-wrap: anywhere;
+    }
+
+    body.break-open .break-price {
+      color: #e8be66;
+      font-weight: 800;
+    }
+
+    /* =====================================
+       EXPLICAÇÃO DO BREAK
+       ===================================== */
+
+    body.break-open .break-how {
+      margin: 34px 0 22px;
+    }
+
+    body.break-open .break-how h3 {
       font-size: 25px;
       margin: 10px 0;
     }
 
-    .sc-potes-description {
+    body.break-open .break-how p {
       color: #bdb6a9;
       line-height: 1.8;
-      margin-bottom: 22px;
     }
 
-    .sc-potes-grid {
+    /* =====================================
+       POTES A E B
+       ===================================== */
+
+    body.break-open .pots-container {
       display: grid;
-      grid-template-columns: repeat(2,minmax(0,1fr));
+      grid-template-columns:
+        repeat(2, minmax(0, 1fr));
       gap: 18px;
+      margin: 25px 0 35px;
     }
 
-    .sc-pote {
+    body.break-open .pot-card {
       padding: 24px;
       border-radius: 16px;
       border: 1px solid #493b22;
       background: #141414;
     }
 
-    .sc-pote h4 {
+    body.break-open .pot-card h3 {
       color: #d6ad57;
       font-size: 23px;
       margin: 10px 0 18px;
     }
 
-    .sc-pote ul {
+    body.break-open .pot-card ul {
       list-style: none;
       padding: 0;
       margin: 0;
     }
 
-    .sc-pote li {
+    body.break-open .pot-card li {
       padding: 11px 0;
       border-bottom: 1px solid #30291d;
       color: #eee9df;
       font-size: 14px;
     }
 
-    .sc-pote li:last-child {
+    body.break-open .pot-card li:last-child {
       border-bottom: 0;
     }
 
-    /* PRODUTOS RELACIONADOS */
+    /* =====================================
+       ÁREA DOS NÚMEROS
+       ===================================== */
 
-    .sc-related-heading {
-      margin: 42px 0 20px;
+    body.break-open .spots-section {
+      margin: 35px 0;
     }
 
-    .sc-related-heading h3 {
+    body.break-open .spots-section h3 {
       font-size: 25px;
-      margin: 8px 0;
+      margin: 10px 0 20px;
     }
 
-    .sc-related-heading em {
-      color: #d6ad57;
-      font-style: normal;
+    body.break-open .spots-legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 16px;
+      margin-bottom: 18px;
+      color: #d9d2c5;
+      font-size: 13px;
     }
 
-    #similar-products .similar-grid {
+    body.break-open #spots-grid {
       display: grid;
-      grid-template-columns: repeat(
-        auto-fit,minmax(190px,1fr)
-      );
+      grid-template-columns:
+        repeat(auto-fill, minmax(115px, 1fr));
+      gap: 12px;
+      margin-top: 20px;
+    }
+
+    body.break-open #spots-grid .spot-item {
+      min-height: 95px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      gap: 6px;
+      padding: 12px 8px;
+      border-radius: 12px;
+      border: 1px solid #51452c;
+      background: #171717;
+      color: #f5f1e9;
+      font: inherit;
+      text-align: center;
+      overflow-wrap: anywhere;
+    }
+
+    body.break-open #spots-grid .spot-item.free {
+      cursor: pointer;
+      border-color: #a68b53;
+      transition: background .2s;
+    }
+
+    body.break-open #spots-grid .spot-item.free:hover {
+      background: #292216;
+    }
+
+    body.break-open #spots-grid .spot-item.reserved,
+    body.break-open #spots-grid .spot-item.paid {
+      opacity: .55;
+      cursor: not-allowed;
+    }
+
+    body.break-open #spots-grid .spot-item strong {
+      font-size: 14px;
+    }
+
+    body.break-open #spots-grid .spot-item small {
+      color: #d6ad57;
+    }
+
+    /* =====================================
+       BOTÕES INFERIORES
+       ===================================== */
+
+    body.break-open .break-bottom-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin: 25px 0 35px;
+    }
+
+    body.break-open .break-bottom-actions button {
+      flex: 1;
+      min-width: 140px;
+      padding: 13px;
+      border-radius: 10px;
+      border: 1px solid #d6ad57;
+      background: #151515;
+      color: #d6ad57;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    /* =====================================
+       PRODUTOS SEMELHANTES
+       ===================================== */
+
+    body.break-open .related-section {
+      margin: 42px 0;
+    }
+
+    body.break-open .related-section h3 {
+      font-size: 25px;
+      margin: 8px 0 20px;
+    }
+
+    body.break-open #similar-products .similar-grid {
+      display: grid;
+      grid-template-columns:
+        repeat(auto-fit, minmax(190px, 1fr));
       gap: 18px;
     }
 
-    #similar-products .similar-card {
+    body.break-open #similar-products .similar-card {
       background: #141414;
       border: 1px solid #40351f;
       border-radius: 15px;
@@ -3234,14 +3119,14 @@ async function abrirBreak(id, breaks = []) {
       overflow: hidden;
     }
 
-    #similar-products .similar-card img {
+    body.break-open #similar-products .similar-card img {
       width: 100%;
       height: 180px;
       object-fit: contain;
       border-radius: 10px;
     }
 
-    #similar-products .similar-card button {
+    body.break-open #similar-products .similar-card button {
       width: 100%;
       background: #d6ad57;
       border: none;
@@ -3252,82 +3137,14 @@ async function abrirBreak(id, breaks = []) {
       cursor: pointer;
     }
 
-    /* LOGIN PERSONALIZADO */
+    /* =====================================
+       CELULARES
+       ===================================== */
 
-    .sc-premium-login {
-      position: fixed;
-      inset: 0;
-      z-index: 11000;
-      background: rgba(0,0,0,.87);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 20px;
-    }
+    @media (max-width: 700px) {
 
-    .sc-premium-login[hidden] {
-      display: none !important;
-    }
-
-    .sc-premium-login-box {
-      width: 100%;
-      max-width: 410px;
-      padding: 28px 22px;
-      background: #151515;
-      border: 1px solid #786038;
-      border-radius: 20px;
-      color: white;
-      text-align: center;
-      box-shadow: 0 25px 75px #000b;
-    }
-
-    .sc-premium-login-box h3 {
-      font-size: 24px;
-      color: #e5bd6c;
-      margin: 12px 0;
-    }
-
-    .sc-premium-login-box p {
-      color: #bdb7ab;
-      line-height: 1.6;
-    }
-
-    .sc-premium-login-actions {
-      display: grid;
-      gap: 11px;
-      margin-top: 24px;
-    }
-
-    .sc-premium-login-actions button {
-      width: 100%;
-      padding: 15px;
-      border-radius: 10px;
-      font-size: 13px;
-      font-weight: 800;
-      cursor: pointer;
-    }
-
-    #sc-premium-enter {
-      background: #d6ad57;
-      border: none;
-      color: #111;
-    }
-
-    #sc-premium-register {
-      background: transparent;
-      border: 1px solid #d6ad57;
-      color: #d6ad57;
-    }
-
-    #sc-premium-cancel {
-      background: transparent;
-      border: none;
-      color: #aaa;
-    }
-
-    @media(max-width:700px) {
       body.break-open .break-product-section,
-      .sc-potes-grid {
+      body.break-open .pots-container {
         grid-template-columns: 1fr;
       }
 
@@ -3335,436 +3152,280 @@ async function abrirBreak(id, breaks = []) {
         max-height: 300px;
       }
 
-      .sc-pote {
+      body.break-open .pot-card {
         padding: 19px;
       }
 
       body.break-open .break-navigation button {
-        font-size: 11px !important;
-        padding: 12px 5px !important;
+        font-size: 11px;
+        padding: 12px 5px;
       }
 
-      #similar-products .similar-grid {
-        grid-template-columns: repeat(2,minmax(0,1fr));
+      body.break-open #spots-grid {
+        grid-template-columns:
+          repeat(3, minmax(0, 1fr));
+        gap: 8px;
+      }
+
+      body.break-open #similar-products .similar-grid {
+        grid-template-columns:
+          repeat(2, minmax(0, 1fr));
         gap: 10px;
       }
 
-      #similar-products .similar-card img {
+      body.break-open #similar-products .similar-card img {
         height: 115px;
       }
-    }
-  `;
 
-  document.head.appendChild(css);
-
-  /* JANELA DE LOGIN */
-
-  const loginModal = document.createElement("div");
-  loginModal.className = "sc-premium-login";
-  loginModal.hidden = true;
-
-  loginModal.innerHTML = `
-    <div class="sc-premium-login-box"
-         role="dialog"
-         aria-modal="true"
-         aria-labelledby="sc-premium-title">
-
-      <span class="eyebrow">
-        SC CARDS & BREAKS
-      </span>
-
-      <h3 id="sc-premium-title">
-        SUA PRÓXIMA CARTA COMEÇA AQUI
-      </h3>
-
-      <p>
-        Entre na sua conta ou faça seu cadastro
-        para continuar com a vaga escolhida.
-      </p>
-
-      <div class="sc-premium-login-actions">
-        <button type="button" id="sc-premium-enter">
-          ENTRAR NA MINHA CONTA
-        </button>
-
-        <button type="button" id="sc-premium-register">
-          CRIAR MINHA CONTA
-        </button>
-
-        <button type="button" id="sc-premium-cancel">
-          VOLTAR AO BREAK
-        </button>
-      </div>
-    </div>
-  `;
-
-  document.body.appendChild(loginModal);
-
-  function fecharLoginPremium() {
-    loginModal.hidden = true;
-  }
-
-  document.getElementById("sc-premium-enter")
-    .addEventListener("click", () => {
-      fecharLoginPremium();
-      mostrarTela(authPanel);
-    });
-
-  document.getElementById("sc-premium-register")
-    .addEventListener("click", () => {
-      fecharLoginPremium();
-      mostrarTela(signupPanel);
-    });
-
-  document.getElementById("sc-premium-cancel")
-    .addEventListener("click", fecharLoginPremium);
-
-  loginModal.addEventListener("click", evento => {
-    if (evento.target === loginModal) {
-      fecharLoginPremium();
-    }
-  });
-
-  /* INTERCEPTAR CONFIRMAÇÃO SEM LOGIN */
-
-  const confirmar = document.getElementById(
-    "sc-selection-confirm"
-  );
-
-  if (confirmar) {
-    confirmar.addEventListener(
-      "click",
-      evento => {
-        if (usuarioAtual) return;
-
-        evento.preventDefault();
-        evento.stopImmediatePropagation();
-
-        if (typeof scFecharSelecao === "function") {
-          scFecharSelecao();
-        }
-
-        loginModal.hidden = false;
-      },
-      true
-    );
-  }
-
-  /* IDENTIFICAR O BREAK MERLIN UEFA */
-
-  function ehMerlinUEFA(area) {
-    const titulo = area.querySelector(
-      ".break-info h2, .break-detail-info h2"
-    )?.textContent || "";
-
-    return /merlin/i.test(titulo) &&
-           /uefa/i.test(titulo);
-  }
-
-  /* GARANTIR NAVEGAÇÃO NO TOPO */
-
-  function corrigirTopo(area) {
-    let topo = area.querySelector(".break-top");
-
-    if (!topo) {
-      topo = document.createElement("div");
-      topo.className = "break-top";
-
-      topo.innerHTML = `
-        <div class="break-navigation">
-          <button type="button" id="sc-go-home">
-            ← VOLTAR AO INÍCIO
-          </button>
-
-          <button type="button" id="sc-back-breaks">
-            ← VOLTAR AOS BREAKS
-          </button>
-        </div>
-      `;
-
-      area.prepend(topo);
-    }
-
-    topo.style.display = "";
-
-    const botaoInicio = topo.querySelector(
-      "#sc-go-home"
-    );
-
-    const botaoBreaks = topo.querySelector(
-      "#sc-back-breaks"
-    );
-
-    if (botaoInicio && !botaoInicio.dataset.scBound) {
-      botaoInicio.dataset.scBound = "1";
-      botaoInicio.addEventListener("click", () => {
-        fecharBreak("inicio");
-      });
-    }
-
-    if (botaoBreaks && !botaoBreaks.dataset.scBound) {
-      botaoBreaks.dataset.scBound = "1";
-      botaoBreaks.addEventListener("click", () => {
-        fecharBreak("breaks");
-      });
-    }
-  }
-
-  /* INSERIR POTES ACIMA DOS NÚMEROS */
-
-  function corrigirPotes(area) {
-    if (!ehMerlinUEFA(area)) return;
-
-    const vagas = area.querySelector(
-      ".spots-section, .break-spots-section"
-    );
-
-    if (!vagas) return;
-
-    // Evita duplicar os potes já existentes.
-    const potesExistentes = area.querySelector(
-      ".pots-container, .sc-restored-pots, .sc-potes-section"
-    );
-
-    if (potesExistentes) {
-      if (potesExistentes.nextElementSibling !== vagas) {
-        vagas.before(potesExistentes);
+      body.break-open .break-bottom-actions button {
+        font-size: 12px;
+        min-width: 0;
       }
-      return;
     }
+  `;
 
-    const secao = document.createElement("section");
-    secao.className = "sc-potes-section";
-
-    secao.innerHTML = `
-      <span class="eyebrow">ENTENDA O PROCESSO</span>
-
-      <h3>COMO FUNCIONA O BREAK?</h3>
-
-      <p class="sc-potes-description">
-        Cada número recebe dois times sorteados:
-        um do Pote A e outro do Pote B.
-        Os cards encontrados desses times
-        pertencem ao participante correspondente.
-      </p>
-
-      <div class="sc-potes-grid">
-        <div class="sc-pote">
-          <span class="eyebrow">PRIMEIRO SORTEIO</span>
-          <h4>POTE A</h4>
-
-          <ul>
-            ${poteA.map(time =>
-              `<li>${escapar(time)}</li>`
-            ).join("")}
-          </ul>
-        </div>
-
-        <div class="sc-pote">
-          <span class="eyebrow">SEGUNDO SORTEIO</span>
-          <h4>POTE B</h4>
-
-          <ul>
-            ${poteB.map(time =>
-              `<li>${escapar(time)}</li>`
-            ).join("")}
-          </ul>
-        </div>
-      </div>
-    `;
-
-    vagas.before(secao);
-  }
-
-  /* PRODUTOS RELACIONADOS */
-
-  function corrigirRelacionados(area) {
-    const relacionados = area.querySelector(
-      "#similar-products"
-    );
-
-    if (!relacionados) return;
-
-    // Mantém relacionados como última seção.
-    if (relacionados.nextElementSibling) {
-      area.appendChild(relacionados);
-    }
-
-    // A função existente consulta os outros
-    // breaks abertos diretamente no Supabase.
-    if (
-      typeof carregarProdutosSemelhantes === "function" &&
-      !relacionados.dataset.scCarregado
-    ) {
-      relacionados.dataset.scCarregado = "1";
-
-      const titulo = area.querySelector(
-        ".break-info h2, .break-detail-info h2"
-      )?.textContent || "";
-
-      cliente.from("breaks")
-        .select("id")
-        .eq("status", "open")
-        .eq("title", titulo)
-        .limit(1)
-        .then(({data}) => {
-          if (
-            data &&
-            data[0] &&
-            relacionados.isConnected
-          ) {
-            carregarProdutosSemelhantes(data[0].id);
-          }
-        });
-    }
-  }
-
-  /* APLICAR TUDO NA TELA DO BREAK */
-
-  function atualizarTelaBreak() {
-    if (
-      !document.body.classList.contains("break-open")
-    ) return;
-
-    const area = document.getElementById(
-      "break-detail-content"
-    );
-
-    if (!area || !area.querySelector(".break-info h2")) {
-      return;
-    }
-
-    corrigirTopo(area);
-    corrigirPotes(area);
-    corrigirRelacionados(area);
-  }
-
-  const areaBreak = document.getElementById(
-    "break-detail-content"
-  );
-
-  if (areaBreak) {
-    let atualizacaoPendente = false;
-
-    const observador = new MutationObserver(() => {
-      if (atualizacaoPendente) return;
-
-      atualizacaoPendente = true;
-
-      requestAnimationFrame(() => {
-        atualizacaoPendente = false;
-        atualizarTelaBreak();
-      });
-    });
-
-    observador.observe(areaBreak, {
-      childList: true,
-      subtree: false
-    });
-  }
-
-  atualizarTelaBreak();
+  document.head.appendChild(scVisualBreak);
 })();
 
-/* SC CARDS — BREAKS E CARDS RELACIONADOS */
+// ==========================================
+// FIM DAS MELHORIAS VISUAIS
+// ==========================================
 
-carregarProdutosSemelhantes = async function(breakAtualId) {
-  const area = document.getElementById("similar-products");
+// ==========================================
+// SC CARDS & BREAKS
+// PRODUTOS RELACIONADOS
+// ==========================================
+
+// Esta versão substitui a função anterior
+// de produtos semelhantes.
+
+carregarProdutosSemelhantes = async function(
+  breakAtualId
+) {
+  const area = document.getElementById(
+    "similar-products"
+  );
+
   if (!area) return;
 
-  area.innerHTML = "<p>Carregando produtos relacionados...</p>";
+  area.innerHTML = `
+    <p>Carregando produtos relacionados...</p>
+  `;
 
-  const [resultadoBreaks, resultadoCards] = await Promise.all([
-    cliente.from("breaks")
-      .select("id,title,image_url,price")
-      .eq("status", "open")
-      .neq("id", breakAtualId)
-      .limit(4),
+  // ========================================
+  // BUSCAR BREAKS E CARDS
+  // ========================================
 
-    cliente.from("cards")
-      .select("id,title,image_url,price")
-      .eq("status", "published")
-      .limit(4)
-  ]);
+  const [resultadoBreaks, resultadoCards] =
+    await Promise.all([
+      cliente
+        .from("breaks")
+        .select("id,title,image_url,price")
+        .eq("status", "open")
+        .neq("id", breakAtualId)
+        .limit(4),
+
+      cliente
+        .from("cards")
+        .select("id,title,image_url,price")
+        .eq("status", "published")
+        .limit(4)
+    ]);
+
+  if (resultadoBreaks.error) {
+    console.error(
+      "Erro ao carregar breaks relacionados:",
+      resultadoBreaks.error
+    );
+  }
+
+  if (resultadoCards.error) {
+    console.error(
+      "Erro ao carregar cards relacionados:",
+      resultadoCards.error
+    );
+  }
 
   const breaks = resultadoBreaks.data || [];
   const cards = resultadoCards.data || [];
 
-  function imagem(item) {
-    return item.image_url
-      ? `<img src="${escapar(item.image_url)}"
-             alt="${escapar(item.title)}"
-             loading="lazy">`
-      : `<div class="image-placeholder">Imagem em breve</div>`;
+  // ========================================
+  // IMAGEM DO PRODUTO
+  // ========================================
+
+  function imagemProduto(item) {
+    if (item.image_url) {
+      return `
+        <img
+          src="${escapar(item.image_url)}"
+          alt="${escapar(item.title)}"
+          loading="lazy"
+        >
+      `;
+    }
+
+    return `
+      <div class="image-placeholder">
+        Imagem em breve
+      </div>
+    `;
   }
 
-  function produto(item, tipo) {
+  // ========================================
+  // MONTAR CARD DE PRODUTO
+  // ========================================
+
+  function montarProduto(item, tipo) {
+    const textoBotao = tipo === "break"
+      ? "VER BREAK"
+      : "VER CARD";
+
     return `
       <article class="break-card similar-card">
-        ${imagem(item)}
-        <h4>${escapar(item.title)}</h4>
-        <strong>R$ ${formatarPreco(item.price)}</strong>
-        <button type="button"
+
+        ${imagemProduto(item)}
+
+        <h4>
+          ${escapar(item.title)}
+        </h4>
+
+        <strong>
+          R$ ${formatarPreco(item.price)}
+        </strong>
+
+        <button
+          type="button"
           class="sc-related-open"
           data-type="${tipo}"
-          data-id="${escapar(item.id)}">
-          ${tipo === "break" ? "VER BREAK" : "VER CARD"}
+          data-id="${escapar(item.id)}"
+        >
+          ${textoBotao}
         </button>
+
       </article>
     `;
   }
+
+  // ========================================
+  // NENHUM PRODUTO ENCONTRADO
+  // ========================================
 
   if (!breaks.length && !cards.length) {
     area.innerHTML = "";
     return;
   }
 
+  // ========================================
+  // EXIBIR PRODUTOS RELACIONADOS
+  // ========================================
+
   area.innerHTML = `
     <section class="similar-section">
-      <p class="eyebrow">CONTINUE EXPLORANDO</p>
-      <h3>PRODUTOS <em>RELACIONADOS</em></h3>
 
-      ${breaks.length ? `
-        <h4>OUTROS BREAKS</h4>
-        <div class="similar-grid">
-          ${breaks.map(item => produto(item, "break")).join("")}
-        </div>
-      ` : ""}
+      <p class="eyebrow">
+        CONTINUE EXPLORANDO
+      </p>
 
-      ${cards.length ? `
-        <h4 style="margin-top:28px">CARDS DISPONÍVEIS</h4>
-        <div class="similar-grid">
-          ${cards.map(item => produto(item, "card")).join("")}
-        </div>
-      ` : ""}
+      <h3>
+        PRODUTOS <em>RELACIONADOS</em>
+      </h3>
+
+      ${
+        breaks.length
+          ? `
+            <h4>OUTROS BREAKS</h4>
+
+            <div class="similar-grid">
+              ${breaks.map(item =>
+                montarProduto(item, "break")
+              ).join("")}
+            </div>
+          `
+          : ""
+      }
+
+      ${
+        cards.length
+          ? `
+            <h4 style="margin-top:28px">
+              CARDS DISPONÍVEIS
+            </h4>
+
+            <div class="similar-grid">
+              ${cards.map(item =>
+                montarProduto(item, "card")
+              ).join("")}
+            </div>
+          `
+          : ""
+      }
+
     </section>
   `;
 
+  // ========================================
+  // BOTÕES DOS PRODUTOS
+  // ========================================
+
   area.querySelectorAll(".sc-related-open")
     .forEach(botao => {
-      botao.addEventListener("click", async () => {
-        const id = botao.dataset.id;
+      botao.addEventListener(
+        "click",
+        async () => {
+          const id = botao.dataset.id;
+          const tipo = botao.dataset.type;
 
-        if (botao.dataset.type === "card") {
-          fecharBreak("inicio");
-          const secaoCards = document.getElementById("cards");
-          if (secaoCards) {
-            secaoCards.scrollIntoView({behavior:"smooth"});
+          // =================================
+          // ABRIR SEÇÃO DE CARDS
+          // =================================
+
+          if (tipo === "card") {
+            fecharBreak("inicio");
+
+            const secaoCards =
+              document.getElementById("cards");
+
+            if (secaoCards) {
+              secaoCards.scrollIntoView({
+                behavior: "smooth"
+              });
+            }
+
+            return;
           }
-          return;
+
+          // =================================
+          // ABRIR OUTRO BREAK
+          // =================================
+
+          const { data, error } = await cliente
+            .from("breaks")
+            .select("*")
+            .eq("id", id)
+            .eq("status", "open")
+            .single();
+
+          if (error || !data) {
+            alert(
+              "Não foi possível abrir este break."
+            );
+            return;
+          }
+
+          await abrirBreak(id, [data]);
+
+          // Reinicia a rolagem da tela
+          // de detalhes, sem voltar à
+          // página inicial.
+
+          if (detalhe) {
+            detalhe.scrollTop = 0;
+          }
         }
-
-        const {data, error} = await cliente
-          .from("breaks")
-          .select("*")
-          .eq("id", id)
-          .eq("status", "open")
-          .single();
-
-        if (error || !data) return;
-
-        await abrirBreak(id, [data]);
-        window.scrollTo({top:0,behavior:"smooth"});
-      });
+      );
     });
 };
+
+// ==========================================
+// FIM DOS PRODUTOS RELACIONADOS
+// ==========================================
