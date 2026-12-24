@@ -8,97 +8,151 @@
   <title>SC CARDS E BREAKS</title>
   <link rel="stylesheet" href="style.css?v=20261222-5">
 </head>
-  <body>
-<!-- JANELA DO CARRINHO -->
-<div id="cart-overlay" class="cart-overlay" hidden>
-  <aside class="cart-panel" role="dialog"
-    aria-modal="true" aria-labelledby="cart-title">
+<body>
 
-    <div class="cart-header">
-      <div>
-        <p class="eyebrow">SC CARDS & BREAKS</p>
-        <h2 id="cart-title">MEU CARRINHO</h2>
+  <!-- JANELA DO CARRINHO -->
+  <div id="cart-overlay" class="cart-overlay" hidden>
+    <aside class="cart-panel" role="dialog"
+      aria-modal="true" aria-labelledby="cart-title">
+
+      <div class="cart-header">
+        <div>
+          <p class="eyebrow">SC CARDS & BREAKS</p>
+          <h2 id="cart-title">MEU CARRINHO</h2>
+        </div>
+
+        <button id="cart-close" type="button"
+          aria-label="Fechar carrinho">✕</button>
       </div>
 
-      <button id="cart-close" type="button"
-        aria-label="Fechar carrinho">✕</button>
-    </div>
-
-    <div id="cart-items" class="cart-items">
-      <div class="cart-empty">
-        <span>🛒</span>
-        <h3>Seu carrinho está vazio</h3>
-        <p>Explore nossos cards e encontre
-          algo especial para sua coleção.</p>
+      <div id="cart-items" class="cart-items">
+        <div class="cart-empty">
+          <span>🛒</span>
+          <h3>Seu carrinho está vazio</h3>
+          <p>Explore nossos cards e encontre
+            algo especial para sua coleção.</p>
+        </div>
       </div>
-    </div>
 
-    <div class="cart-footer">
-      <div class="cart-total">
-        <span>Total</span>
-        <strong id="cart-total-value">R$ 0,00</strong>
+      <div class="cart-footer">
+        <div class="cart-total">
+          <span>Total</span>
+          <strong id="cart-total-value">R$ 0,00</strong>
+        </div>
+        <button id="cart-checkout" type="button">
+          CONTINUAR
+        </button>
       </div>
-      <button id="cart-checkout" type="button">
-        CONTINUAR
-      </button>
-    </div>
 
-  </aside>
-</div>
+    </aside>
+  </div>
 
   <header class="topbar">
     <a class="brand" href="#">
       <span class="brand-mark">SC</span>
       <span>SC CARDS <b>E BREAKS</b></span>
     </a>
+
     <nav>
       <a href="#cards">Cards à venda</a>
       <a href="#breaks">Breaks</a>
     </nav>
-  
-<div class="header-actions">
-  <button id="cartButton" class="cart-button" type="button" aria-label="Abrir carrinho">
-    🛒 <span id="cartCount">0</span>
-  </button>
 
-  <button class="login" id="loginButton" type="button">
-    Entrar
-  </button>
-</div>
+    <div class="header-actions">
+      <button id="cartButton" class="cart-button"
+        type="button" aria-label="Abrir carrinho">
+        🛒 <span id="cartCount">0</span>
+      </button>
 
+      <button class="login" id="loginButton" type="button">
+        Entrar
+      </button>
+    </div>
   </header>
 
+  <!-- LOGIN -->
   <section id="auth-panel" class="auth-screen" hidden>
     <div class="auth-card">
       <button id="auth-close" class="auth-back" type="button">
         ← VOLTAR AO SITE
       </button>
+
       <div class="auth-logo">SC</div>
       <p class="eyebrow">SC CARDS & BREAKS</p>
       <h2 id="auth-title">BEM-VINDO DE VOLTA</h2>
+
       <p class="auth-subtitle">
         Entre na sua conta e continue no universo dos colecionáveis.
       </p>
+
       <label for="auth-email">E-MAIL</label>
-      <input id="auth-email" type="email" placeholder="Digite seu e-mail">
+      <input id="auth-email" type="email"
+        placeholder="Digite seu e-mail"
+        autocomplete="email">
+
       <label for="auth-password">SENHA</label>
-      <input id="auth-password" type="password" placeholder="Digite sua senha">
+      <input id="auth-password" type="password"
+        placeholder="Digite sua senha"
+        autocomplete="current-password">
+
       <button id="login-submit" class="auth-primary" type="button">
         ENTRAR NA CONTA
       </button>
+
       <button id="register-submit" class="auth-secondary" type="button">
-        <button id="forgot-password" type="button" class="auth-secondary">
-  ESQUECI MINHA SENHA
-</button>
         CRIAR MINHA CONTA
       </button>
-      <p id="auth-message"></p>
+
+      <button id="forgot-password" class="auth-secondary" type="button">
+        ESQUECI MINHA SENHA
+      </button>
+
+      <p id="auth-message" role="status"></p>
+
       <div class="auth-footer">
         SC CARDS & BREAKS • COLECIONE COM PAIXÃO
       </div>
     </div>
   </section>
 
+  <!-- TELA PARA REDEFINIR SENHA -->
+  <section id="reset-password-panel" class="auth-screen" hidden>
+    <div class="auth-card">
+      <div class="auth-logo">SC</div>
+      <p class="eyebrow">SC CARDS & BREAKS</p>
+      <h2>DEFINIR NOVA SENHA</h2>
+
+      <p class="auth-subtitle">
+        Escolha uma nova senha para acessar sua conta.
+      </p>
+
+      <label for="new-password">NOVA SENHA</label>
+      <input
+        id="new-password"
+        type="password"
+        placeholder="Digite sua nova senha"
+        autocomplete="new-password"
+      >
+
+      <label for="confirm-new-password">
+        CONFIRMAR NOVA SENHA
+      </label>
+      <input
+        id="confirm-new-password"
+        type="password"
+        placeholder="Repita sua nova senha"
+        autocomplete="new-password"
+      >
+
+      <button id="save-new-password" class="auth-primary" type="button">
+        SALVAR NOVA SENHA
+      </button>
+
+      <p id="reset-password-message" role="status"></p>
+    </div>
+  </section>
+
+  <!-- PAINEL ADMINISTRATIVO -->
   <section id="admin-panel" class="admin-panel" hidden>
     <div class="admin-heading">
       <div>
@@ -110,13 +164,16 @@
     </div>
 
     <div class="admin-menu">
-      <button class="admin-tab active" data-view="breaks" type="button">
+      <button class="admin-tab active"
+        data-view="breaks" type="button">
         BREAKS
       </button>
-      <button class="admin-tab" data-view="reservations" type="button">
+      <button class="admin-tab"
+        data-view="reservations" type="button">
         RESERVAS
       </button>
-      <button class="admin-tab" data-view="cards" type="button">
+      <button class="admin-tab"
+        data-view="cards" type="button">
         CARDS
       </button>
     </div>
@@ -141,15 +198,19 @@
 
       <div id="admin-reservation-editor" hidden>
         <h4 id="admin-selected-spot">Número selecionado</h4>
+
         <label for="admin-reserved-name">Nome da pessoa</label>
-        <input id="admin-reserved-name" type="text" placeholder="Digite o nome">
+        <input id="admin-reserved-name" type="text"
+          placeholder="Digite o nome">
 
         <button id="admin-reserve-button" type="button">
           RESERVAR NÚMERO
         </button>
+
         <button id="admin-paid-button" type="button">
           MARCAR COMO PAGO
         </button>
+
         <button id="admin-release-button" type="button">
           LIBERAR NÚMERO
         </button>
@@ -224,16 +285,20 @@
 
         <label for="card-status">Disponibilidade</label>
         <select id="card-status">
-          <option value="published">Disponível para venda</option>
+          <option value="published">
+            Disponível para venda
+          </option>
           <option value="draft">Rascunho</option>
         </select>
 
         <button id="admin-save-card" type="button">
           SALVAR CARD
         </button>
+
         <button id="admin-cancel-card" type="button">
           CANCELAR
         </button>
+
         <p id="admin-card-message"></p>
       </div>
 
@@ -243,14 +308,28 @@
 
   <main>
     <section class="hero">
-      <p class="eyebrow">COLECIONE • PARTICIPE • ENCONTRE</p>
-      <h1>SUA PRÓXIMA<br><em>GRANDE CARTA</em><br>COMEÇA AQUI.</h1>
-      <p class="intro">
-        Cards especiais e breaks de cards esportivos em um só lugar.
+      <p class="eyebrow">
+        COLECIONE • PARTICIPE • ENCONTRE
       </p>
+
+      <h1>
+        SUA PRÓXIMA<br>
+        <em>GRANDE CARTA</em><br>
+        COMEÇA AQUI.
+      </h1>
+
+      <p class="intro">
+        Cards especiais e breaks de cards esportivos
+        em um só lugar.
+      </p>
+
       <div class="hero-actions">
-        <a class="gold-button" href="#breaks">Ver breaks</a>
-        <a class="outline-button" href="#cards">Explorar cards</a>
+        <a class="gold-button" href="#breaks">
+          Ver breaks
+        </a>
+        <a class="outline-button" href="#cards">
+          Explorar cards
+        </a>
       </div>
     </section>
 
@@ -260,7 +339,10 @@
           <p class="eyebrow">PARTICIPE</p>
           <h2>BREAKS <em>ABERTOS</em></h2>
         </div>
-        <span class="section-note">Novas oportunidades</span>
+
+        <span class="section-note">
+          Novas oportunidades
+        </span>
       </div>
 
       <div id="breaks-list">
@@ -277,7 +359,9 @@
 
     <section class="section" id="cards">
       <div class="cards-shop-heading">
-        <span class="eyebrow">COLECIONE O EXTRAORDINÁRIO</span>
+        <span class="eyebrow">
+          COLECIONE O EXTRAORDINÁRIO
+        </span>
         <h2>CARDS <em>À VENDA</em></h2>
         <p>Encontre cards especiais para sua coleção.</p>
       </div>
@@ -291,10 +375,14 @@
         >
 
         <div class="cards-filters">
-          <button type="button" class="active" data-filter="todos">Todos</button>
-          <button type="button" data-filter="futebol">Futebol</button>
-          <button type="button" data-filter="basquete">Basquete</button>
-          <button type="button" data-filter="outros">Outros</button>
+          <button type="button" class="active"
+            data-filter="todos">Todos</button>
+          <button type="button"
+            data-filter="futebol">Futebol</button>
+          <button type="button"
+            data-filter="basquete">Basquete</button>
+          <button type="button"
+            data-filter="outros">Outros</button>
         </div>
       </div>
 
@@ -311,6 +399,6 @@
   </footer>
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="app.js?v=20261222-7"></script>
+  <script src="app.js?v=20261222-7"></script>
 </body>
 </html>
