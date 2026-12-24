@@ -6,7 +6,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#090909">
   <title>SC CARDS E BREAKS</title>
-  <link rel="stylesheet" href="style.css?v=20261222-5">
+  <link rel="stylesheet" href="style.css?v=20261224-1">
 </head>
 <body>
 
@@ -115,9 +115,50 @@
     </div>
   </section>
 
-  <!-- TELA PARA REDEFINIR SENHA -->
+  <!-- CADASTRO -->
+  <section id="signup-panel" class="auth-screen" hidden>
+    <div class="auth-card">
+      <button id="signup-back" class="auth-back" type="button">
+        ← VOLTAR AO LOGIN
+      </button>
+
+      <div class="auth-logo">SC</div>
+      <p class="eyebrow">SC CARDS & BREAKS</p>
+      <h2>CRIE SUA CONTA</h2>
+
+      <p class="auth-subtitle">
+        Cadastre-se para acompanhar seus pedidos e participar dos breaks.
+      </p>
+
+      <label for="signup-email">E-MAIL</label>
+      <input id="signup-email" type="email"
+        autocomplete="email" placeholder="Seu e-mail">
+
+      <label for="signup-password">SENHA</label>
+      <input id="signup-password" type="password"
+        autocomplete="new-password"
+        placeholder="Mínimo de 6 caracteres">
+
+      <label for="signup-confirm">CONFIRMAR SENHA</label>
+      <input id="signup-confirm" type="password"
+        autocomplete="new-password"
+        placeholder="Repita sua senha">
+
+      <button id="signup-submit" class="auth-primary" type="button">
+        CRIAR CONTA
+      </button>
+
+      <p id="signup-message" role="status"></p>
+    </div>
+  </section>
+
+  <!-- REDEFINIÇÃO DE SENHA -->
   <section id="reset-password-panel" class="auth-screen" hidden>
     <div class="auth-card">
+      <button id="reset-back" class="auth-back" type="button">
+        ← VOLTAR AO SITE
+      </button>
+
       <div class="auth-logo">SC</div>
       <p class="eyebrow">SC CARDS & BREAKS</p>
       <h2>DEFINIR NOVA SENHA</h2>
@@ -127,22 +168,14 @@
       </p>
 
       <label for="new-password">NOVA SENHA</label>
-      <input
-        id="new-password"
-        type="password"
+      <input id="new-password" type="password"
         placeholder="Digite sua nova senha"
-        autocomplete="new-password"
-      >
+        autocomplete="new-password">
 
-      <label for="confirm-new-password">
-        CONFIRMAR NOVA SENHA
-      </label>
-      <input
-        id="confirm-new-password"
-        type="password"
+      <label for="confirm-new-password">CONFIRMAR NOVA SENHA</label>
+      <input id="confirm-new-password" type="password"
         placeholder="Repita sua nova senha"
-        autocomplete="new-password"
-      >
+        autocomplete="new-password">
 
       <button id="save-new-password" class="auth-primary" type="button">
         SALVAR NOVA SENHA
@@ -150,6 +183,15 @@
 
       <p id="reset-password-message" role="status"></p>
     </div>
+  </section>
+
+  <!-- MINHA CONTA -->
+  <section id="account-panel" class="account-panel" hidden>
+    <strong>Minha conta</strong>
+    <span id="account-email"></span>
+    <button id="account-logout" type="button">
+      SAIR DA CONTA
+    </button>
   </section>
 
   <!-- PAINEL ADMINISTRATIVO -->
@@ -181,6 +223,48 @@
     <div id="admin-breaks-view" class="admin-view">
       <h3>Gerenciar breaks</h3>
       <p>Área de cadastro e edição dos seus breaks.</p>
+
+      <p id="admin-break-message" role="status"></p>
+
+      <button id="admin-new-break" type="button">
+        + NOVO BREAK
+      </button>
+
+      <form id="admin-break-form" hidden>
+        <input type="hidden" id="break-edit-id">
+
+        <label for="break-title">Título</label>
+        <input id="break-title" required>
+
+        <label for="break-description">Descrição</label>
+        <textarea id="break-description" rows="4"></textarea>
+
+        <label for="break-price">Preço por número (R$)</label>
+        <input id="break-price" type="number"
+          step="0.01" min="0" required>
+
+        <label for="break-image">URL da imagem</label>
+        <input id="break-image" type="url">
+
+        <label for="break-checklist">URL do checklist</label>
+        <input id="break-checklist" type="url">
+
+        <label for="break-total">Quantidade de números</label>
+        <input id="break-total" type="number"
+          min="1" value="15">
+
+        <label for="break-status">Situação</label>
+        <select id="break-status">
+          <option value="open">Aberto</option>
+          <option value="closed">Fechado</option>
+        </select>
+
+        <button type="submit">SALVAR BREAK</button>
+        <button id="admin-cancel-break" type="button">
+          CANCELAR
+        </button>
+      </form>
+
       <div id="admin-breaks-list"></div>
     </div>
 
@@ -192,14 +276,20 @@
         <option value="">Selecione um break</option>
       </select>
 
+      <p id="admin-feedback" role="status"></p>
+
       <div id="admin-spots-grid">
         Selecione um break para visualizar os números.
       </div>
 
       <div id="admin-reservation-editor" hidden>
-        <h4 id="admin-selected-spot">Número selecionado</h4>
+        <h4 id="admin-selected-spot">
+          Número selecionado
+        </h4>
 
-        <label for="admin-reserved-name">Nome da pessoa</label>
+        <label for="admin-reserved-name">
+          Nome da pessoa
+        </label>
         <input id="admin-reserved-name" type="text"
           placeholder="Digite o nome">
 
@@ -267,7 +357,9 @@
           </label>
         </div>
 
-        <label for="card-serial-number">Numeração (opcional)</label>
+        <label for="card-serial-number">
+          Numeração (opcional)
+        </label>
         <input id="card-serial-number" type="text"
           placeholder="Ex.: 12/99">
 
@@ -367,12 +459,9 @@
       </div>
 
       <div class="cards-shop-tools">
-        <input
-          type="search"
-          id="cards-search"
+        <input type="search" id="cards-search"
           placeholder="Buscar jogador ou card..."
-          aria-label="Buscar cards"
-        >
+          aria-label="Buscar cards">
 
         <div class="cards-filters">
           <button type="button" class="active"
@@ -399,6 +488,6 @@
   </footer>
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="app.js?v=20261222-7"></script>
+  <script src="app.js?v=20261224-1"></script>
 </body>
 </html>
