@@ -217,6 +217,23 @@ document.getElementById("register-submit")
   ?.addEventListener("click", () => {
     mostrarTela(signupPanel);
   });
+// BOTÃO VOLTAR À LOJA
+
+if (accountPanel) {
+  const botaoVoltar = document.createElement("button");
+
+  botaoVoltar.type = "button";
+  botaoVoltar.textContent = "← VOLTAR À LOJA";
+  botaoVoltar.className = "sc-account-back";
+
+  accountPanel.prepend(botaoVoltar);
+
+  botaoVoltar.addEventListener("click", () => {
+    accountPanel.hidden = true;
+    document.body.classList.remove("account-open");
+    window.scrollTo(0, 0);
+  });
+}
 
 // ==========================================
 // VOLTAR AO LOGIN
