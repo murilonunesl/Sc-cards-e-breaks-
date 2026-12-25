@@ -190,7 +190,9 @@ function mostrarTela(tela) {
 loginButton?.addEventListener("click", () => {
   if (usuarioAtual) {
     if (accountPanel) {
-      accountPanel.hidden = !accountPanel.hidden;
+      accountPanel.hidden = false;
+      document.body.classList.add("account-open");
+      window.scrollTo(0, 0);
     }
     return;
   }
