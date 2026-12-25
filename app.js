@@ -1797,7 +1797,9 @@ document.getElementById("admin-new-card")
     if (!usuarioAdministrador) return;
 
     cardEmEdicao = null;
-
+    if (botaoExcluirCard) {
+  botaoExcluirCard.hidden = true;
+}
     limparFormularioCard();
 
     if (adminCardForm) {
@@ -2065,6 +2067,9 @@ async function carregarCardsAdmin() {
         if (!card) return;
 
         cardEmEdicao = card.id;
+        if (botaoExcluirCard) {
+  botaoExcluirCard.hidden = false;
+}
 
         document.getElementById("card-title").value =
           card.title || "";
