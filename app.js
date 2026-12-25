@@ -1496,6 +1496,7 @@ function atualizarCarrinho() {
 // ==========================================
 // FINALIZAÇÃO DO CARRINHO
 // ==========================================
+// FINALIZAÇÃO DO CARRINHO PELO WHATSAPP
 
 document.getElementById("cart-checkout")
   ?.addEventListener("click", () => {
@@ -1510,9 +1511,33 @@ document.getElementById("cart-checkout")
       return;
     }
 
-    alert(
-      "O pagamento pelo Mercado Pago ainda está sendo configurado. As vagas adicionadas foram reservadas temporariamente, mas nenhuma cobrança foi realizada."
+    const itens = carrinho.map(item => {
+      const nome = item.tipo === "break"
+        ? `${item.titulo} - ${item.nome}`
+        : item.titulo;
+
+      const subtotal = item.preco * item.quantidade;
+
+      return `• ${nome} (${item.quantidade}x) - R$ ${formatarPreco(subtotal)}`;
+    }).join("\n");
+
+    const total = carrinho.reduce(
+      (soma, item) => soma + item.preco * item.quantidade,
+      0
     );
+
+    const mensagem =
+      `Olá! Quero finalizar um pedido na SC Cards & Breaks.\n\n` +
+      `${itens}\n\n` +
+      `Total: R$ ${formatarPreco(total)}\n\n` +
+      `Meu e-mail: ${usuarioAtual.email || ""}\n\n` +
+      `Gostaria de confirmar a disponibilidade e combinar o pagamento.`;
+
+    const link =
+      "https://wa.me/5547991178204?text=" +
+      encodeURIComponent(mensagem);
+
+    window.open(link, "_blank");
   });
 
 // ==========================================
