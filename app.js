@@ -360,8 +360,11 @@ async function atualizarSessao() {
       }
 
       if (accountPanel) {
-        accountPanel.hidden = true;
-      }
+  accountPanel.hidden = true;
+}
+
+document.body.classList.remove("account-open");
+window.scrollTo(0, 0);
 
       if (adminPanel) {
         adminPanel.hidden = true;
