@@ -1746,6 +1746,47 @@ const adminCardMessage = document.getElementById(
 );
 
 let cardEmEdicao = null;
+const botaoExcluirCard = document.getElementById("admin-delete-card");
+
+botaoExcluirCard?.addEventListener("click", async () => {
+  if (!usuarioAdministrador || !cardEmEdicao) return;
+
+  const nomeCard = document.getElementById("card-title").value.trim();
+
+  const confirmar = confirm(
+    `Deseja excluir definitivamente o card "${nomeCard}"? Essa ação não pode ser desfeita.`
+  );
+
+  if (!confirmar) return;
+
+  botaoExcluirCard.disabled = true;
+  adminCardMessage.textContent = "Excluindo card...";
+
+  const { data, error } = await cliente
+    .from("cards")
+    .delete()
+    .eq("id", cardEmEdicao)
+    .select("id");
+
+  botaoExcluirCard.disabled = false;
+
+  if (error || !data?.length) {
+    adminCardMessage.textContent =
+      "Não foi possível excluir o card: " +
+      (error?.message || "Verifique as permissões.");
+    return;
+  }
+
+  cardEmEdicao = null;
+  botaoExcluirCard.hidden = true;
+  limparFormularioCard();
+  adminCardForm.hidden = true;
+
+  await carregarCardsAdmin();
+  await carregarCardsLoja();
+
+  alert("Card excluído com sucesso!");
+});
 
 // ==========================================
 // ABRIR FORMULÁRIO DE NOVO CARD
